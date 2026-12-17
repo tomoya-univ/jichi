@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1B2540">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TOBIRA">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<title>TOBIRA｜学生自治会ポータル</title>
+<script src="https://accounts.google.com/gsi/client" async></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Old+Mincho:wght@600;900&display=swap" rel="stylesheet">
+<style>
+/* ===== 稟議：紙・藍・朱 ===== */
+:root{
+  --paper:#F4F6F9; --surface:#FFFFFF; --sunken:#EEF1F5;
+  --ink:#1B2540; --band:#1B2540; --ink-2:#4A5470; --muted:#7A8297; --line:#E1E5EC; --line-2:#CDD3DE;
+  --ai:#25408F; --ai-2:#1B3175; --ai-soft:#E8EDF8;
+  --shu:#C7302B; --shu-soft:#FBEDEC;
+  --ok:#1F7A4D; --warn:#A8620B; --ng:#A8243B;
+  --r-s:6px; --r:10px; --r-l:16px;
+  --sans:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI",sans-serif;
+  --mincho:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--sans);font-size:14.5px;line-height:1.7;color:var(--ink);background:var(--paper);font-feature-settings:"palt"}
+:focus-visible{outline:2px solid var(--ai);outline-offset:2px;border-radius:4px}
+a{color:var(--ai)}
+.muted{color:var(--muted)}
+
+/* ---- レイアウト：左に藍の帯 ---- */
+.shell{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+.side{background:var(--band);color:#C9D1E6;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;padding:22px 14px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 22px}
+.brand .seal{width:38px;height:38px;border-radius:50%;border:2px solid var(--shu);color:var(--shu);display:grid;place-items:center;font-family:var(--mincho);font-weight:900;font-size:18px;background:#fff;transform:rotate(-8deg)}
+.brand b{font-family:var(--mincho);font-weight:900;color:#fff;font-size:18px;letter-spacing:.14em}
+.brand small{display:block;font-size:11px;color:#8E98B5;letter-spacing:.02em;font-weight:400}
+.side nav{display:flex;flex-direction:column;gap:2px}
+.side nav button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:8px;color:#C9D1E6;font-size:14px}
+.side nav button:hover{background:rgba(255,255,255,.06);color:#fff}
+.side nav button.active{background:#fff;color:var(--ink);font-weight:700}
+.side nav button:focus-visible{outline:2px solid #fff}
+.side .me{margin-top:auto;padding:14px 10px 0;border-top:1px solid rgba(255,255,255,.1);font-size:13px}
+.side .me .n{color:#fff;font-weight:500}
+.side .me .r{font-size:12px;color:#8E98B5}
+.side .me button{all:unset;cursor:pointer;margin-top:8px;font-size:12px;color:#C9D1E6;text-decoration:underline;text-underline-offset:3px}
+.content{min-width:0;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:26px 40px 6px}
+.topbar h1{margin:0;font-family:var(--mincho);font-weight:900;font-size:26px;letter-spacing:.04em}
+main{padding:14px 40px 60px;max-width:1080px;width:100%}
+
+/* ---- 面 ---- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);padding:22px 24px;margin-bottom:18px}
+.card h2{font-size:15px;font-weight:700;margin:0 0 12px}
+.empty{color:var(--muted);text-align:center;padding:36px 0;font-size:14px}
+
+/* ---- 表 ---- */
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;font-weight:500;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:13px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+tr.row{cursor:pointer}
+tr.row:hover td{background:#F8F9FC}
+tr.row td:first-child{font-variant-numeric:tabular-nums;color:var(--ink-2);font-size:13px;white-space:nowrap}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sub{font-size:12px;color:var(--muted)}
+
+/* ---- 状態 ---- */
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;white-space:nowrap;color:var(--ink-2)}
+.badge::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.b-pending{color:var(--ai)}.b-returned{color:var(--warn)}.b-approved{color:var(--ok)}
+.b-purchased{color:#1C6E8C}.b-settled{color:#4A5A6A}.b-rejected{color:var(--ng)}.b-withdrawn{color:var(--muted)}
+.count{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--shu);color:#fff;font-size:11px;font-weight:700}
+.side nav button.active .count{background:var(--shu)}
+.lock{display:inline-block;font-size:11px;padding:0 7px;border-radius:4px;border:1px solid var(--line-2);color:var(--ink-2);margin-left:6px;vertical-align:1px}
+.due{font-size:11px;font-weight:700;color:var(--warn);background:#FDF3E2;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:1px;white-space:nowrap}
+.due.past{color:#fff;background:var(--ng)}
+.clip{font-size:11px;color:var(--ink-2);border:1px solid var(--line-2);border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:1px}
+
+/* ---- 入力 ---- */
+label{display:block;font-size:12.5px;color:var(--ink-2);margin:16px 0 6px;font-weight:500}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line-2);border-radius:var(--r-s);font:inherit;font-size:14px;color:var(--ink);background:#fff;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ai);box-shadow:0 0 0 3px var(--ai-soft)}
+input[type=file]{padding:8px;background:var(--sunken);border-style:dashed}
+textarea{min-height:96px;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.inline{display:flex;gap:8px;align-items:center}
+
+/* ---- ボタン ---- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line-2);background:#fff;color:var(--ink);padding:9px 16px;border-radius:var(--r-s);cursor:pointer;font:inherit;font-size:14px;font-weight:500;white-space:nowrap;transition:background .15s,border-color .15s}
+.btn:hover{background:var(--sunken)}
+.btn.primary{background:var(--ai);border-color:var(--ai);color:#fff}.btn.primary:hover{background:var(--ai-2)}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}.btn.ok:hover{filter:brightness(.93)}
+.btn.warn{background:#fff;border-color:#E3C9A0;color:var(--warn)}.btn.warn:hover{background:#FDF6EA}
+.btn.ng{background:#fff;border-color:#E8BEC6;color:var(--ng)}.btn.ng:hover{background:#FCF1F3}
+.btn.sm{padding:5px 11px;font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+
+/* ---- 判子（承認の印） ---- */
+.stamps{display:flex;gap:18px;margin:6px 0 4px;flex-wrap:wrap}
+.stamp{width:92px;height:92px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.25}
+.stamp .role{font-size:11px}
+.stamp .who{font-family:var(--mincho);font-weight:900;font-size:17px;margin:2px 0}
+.stamp .when{font-size:10px}
+.stamp.done{border:3px double var(--shu);color:var(--shu);background:var(--shu-soft);transform:rotate(-7deg)}
+.stamp.done:nth-child(2){transform:rotate(5deg)}
+.stamp.wait{border:2px dashed var(--line-2);color:var(--muted)}
+.stamp.wait .who{font-family:var(--sans);font-weight:500;font-size:13px}
+@media (prefers-reduced-motion:no-preference){.stamp.done.fresh{animation:press .45s cubic-bezier(.2,1.6,.4,1)}}
+@keyframes press{0%{transform:scale(1.5) rotate(-18deg);opacity:0}100%{transform:scale(1) rotate(-7deg);opacity:1}}
+
+/* ---- 詳細：右から出るシート ---- */
+.modal-bg{position:fixed;inset:0;background:rgba(19,26,46,.38);display:flex;justify-content:flex-end;z-index:10}
+.modal{background:var(--surface);width:min(680px,100%);height:100%;overflow:auto;padding:30px 34px 40px;box-shadow:-20px 0 50px rgba(19,26,46,.18)}
+@media (prefers-reduced-motion:no-preference){.modal{animation:slide .22s ease-out}.modal-bg{animation:fade .2s}}
+@keyframes slide{from{transform:translateX(40px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}}
+.modal h2.title{font-family:var(--mincho);font-weight:900;font-size:24px;line-height:1.4;margin:8px 0 18px}
+dl{display:grid;grid-template-columns:96px 1fr;gap:10px 16px;margin:0;font-size:14px}
+dt{color:var(--muted);font-size:12.5px;padding-top:2px}dd{margin:0;white-space:pre-wrap;word-break:break-word}
+dd.amount{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.hist{position:relative;margin-top:6px;padding-left:18px}
+.hist::before{content:"";position:absolute;left:4px;top:6px;bottom:6px;width:1px;background:var(--line-2)}
+.hist>div{position:relative;margin-bottom:12px;font-size:13.5px}
+.hist>div::before{content:"";position:absolute;left:-18px;top:8px;width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid var(--ai)}
+.hist .c{margin-top:2px;padding:8px 12px;background:var(--sunken);border-radius:var(--r-s);white-space:pre-wrap}
+.section{border-top:1px solid var(--line);margin-top:22px;padding-top:6px}
+.section h3{font-size:14px;margin:12px 0 0}
+.note{background:var(--sunken);border-radius:var(--r);padding:12px 14px;font-size:13px;margin-top:12px}
+.files{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.file{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.file .tag{font-size:11px;padding:0 6px;border-radius:4px;border:1px solid var(--line-2);color:var(--ink-2)}
+.file .tag.receipt{border-color:#B9D6E2;color:#1C6E8C}
+.route{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+
+/* ---- 一覧の上 ---- */
+.toolbar{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.toolbar h2{margin:0}
+.filters{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:8px;margin-bottom:8px;padding:12px;background:var(--sunken);border-radius:var(--r)}
+.filters input,.filters select{padding:7px 10px;font-size:13px}
+
+/* ---- 予算・集計 ---- */
+.bar{height:6px;background:var(--sunken);border-radius:3px;overflow:hidden;min-width:80px}
+.bar>div{height:100%;background:var(--ai);border-radius:3px}
+.bar.over>div{background:var(--ng)}
+.over-t{color:var(--ng);font-weight:700}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);padding:16px 18px}
+.tile .k{font-size:12.5px;color:var(--muted)}
+.tile .v{font-size:26px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.vchart{display:flex;align-items:flex-end;gap:2px;height:190px;border-bottom:1px solid var(--line-2);padding-top:8px}
+.vchart .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.vchart .col .b{width:62%;max-width:34px;background:var(--ai);border-radius:4px 4px 0 0}
+.vchart .col:hover .b{background:var(--ai-2)}
+.vlabels{display:flex;gap:2px}.vlabels span{flex:1;text-align:center;font-size:11px;color:var(--muted);padding-top:6px}
+.hrow{display:grid;grid-template-columns:96px 1fr 110px;gap:10px;align-items:center;margin:8px 0;font-size:13.5px}
+.hrow .t{background:var(--sunken);border-radius:4px;height:12px;overflow:hidden}
+.hrow .t>div{height:100%;background:var(--ai);border-radius:0 4px 4px 0}
+.hrow:hover .t>div{background:var(--ai-2)}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;padding:6px 9px;border-radius:6px;z-index:40;display:none;white-space:nowrap}
+
+/* ---- ログイン ---- */
+.center{min-height:100vh;display:grid;place-items:center;padding:24px}
+.login{width:100%;max-width:400px;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:44px 32px 36px}
+.login .seal{width:84px;height:84px;margin:0 auto 18px;border-radius:50%;border:3px double var(--shu);color:var(--shu);display:grid;place-items:center;font-family:var(--mincho);font-weight:900;font-size:34px;background:var(--shu-soft);transform:rotate(-8deg)}
+.login h2{font-family:var(--mincho);font-weight:900;font-size:24px;margin:0 0 6px;letter-spacing:.06em}
+.login h2.brandname{font-size:34px;letter-spacing:.22em;margin:0 0 2px;padding-left:.22em}
+.login .tag{font-size:12.5px;color:var(--ink-2);letter-spacing:.1em;margin-bottom:18px}
+.login p{color:var(--muted);font-size:13.5px;margin:0 0 22px}
+#gbtn{display:flex;justify-content:center}
+
+/* ---- 通知・処理中 ---- */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;z-index:30;font-size:13.5px;box-shadow:0 8px 24px rgba(19,26,46,.25)}
+.busy{position:fixed;inset:0;background:rgba(244,246,249,.6);display:grid;place-items:center;z-index:25;font-weight:500;color:var(--ink-2);backdrop-filter:blur(1px)}
+
+/* ---- スマホ ---- */
+@media(max-width:860px){
+  .shell{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .side{position:sticky;top:0;height:auto;z-index:5;padding:10px 12px;flex-direction:row;align-items:center;gap:10px;overflow-x:auto}
+  .brand{padding:0}.brand div{display:none}
+  .side nav{flex-direction:row}
+  .side nav button{white-space:nowrap;padding:7px 10px;gap:6px}
+  .side .me{display:none}
+  .topbar{padding:18px 16px 4px}.topbar h1{font-size:21px}
+  main{padding:10px 16px 40px}
+  .card{padding:16px;border-radius:var(--r)}
+  .grid2,.tiles{grid-template-columns:1fr 1fr}
+  .filters{grid-template-columns:1fr 1fr}
+  .hide-sm{display:none}
+  .card{overflow-x:auto}
+  table.wide{min-width:640px}
+  table.wide td:first-child{white-space:nowrap}
+  td,th{padding-left:6px;padding-right:6px}
+  tr.row td:nth-child(2){min-width:150px}
+  dl{grid-template-columns:1fr;gap:2px}dt{margin-top:8px}
+  .modal{padding:22px 18px 32px}
+}
+.only-sm{display:none}
+@media(max-width:860px){.only-sm{display:inline-flex}}
+@media(max-width:520px){.grid2{grid-template-columns:1fr}}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.tool{border:1px solid var(--line,#DDE2E8);border-radius:14px;padding:14px 16px;background:#fff}
+.tool b{font-size:15px}.tool p{margin:4px 0 10px;font-size:12.5px;color:var(--muted,#5A6270);line-height:1.6}
+.tool select{width:auto;padding:6px 8px;border-radius:8px;border:1px solid var(--line,#DDE2E8);font:inherit;font-size:13px}
+.tool .inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+.seal svg{width:64%;height:64%;display:block}.seal:has(svg){transform:none}
+.room .rhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}.room .rhead h2{margin:0}
+.rstate{font-size:12px;border-radius:999px;padding:2px 10px;background:var(--sunken);color:var(--muted)}.rstate.on{background:#E3F2E8;color:#1F6B42;font-weight:700}
+.rgrid{display:grid;grid-template-columns:2fr 1fr;gap:14px}@media(max-width:640px){.rgrid{grid-template-columns:1fr}}
+.rlabel{font-size:11.5px;color:var(--muted);margin-bottom:4px}
+.rpeople{display:flex;flex-wrap:wrap;gap:6px}.rp{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13.5px;font-weight:600}
+.rp small{font-weight:400;color:var(--muted);margin-left:6px;font-size:11px}.rp.me{border-color:#1F7A4D}
+.rkey{font-size:13.5px}.rkey small{display:block;font-size:11px;color:var(--muted)}.rkey.held b{font-size:15px}
+.rme{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.rtools{margin-left:auto;display:flex;gap:6px}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;cursor:pointer}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw span{width:42px;height:24px;border-radius:999px;background:#C9CED6;position:relative;transition:background .15s}
+.sw span::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw input:checked+span{background:#1F7A4D}.sw input:checked+span::after{transform:translateX(18px)}
+.sw input:focus-visible+span{outline:2px solid #1F7A4D;outline-offset:2px}
+.rlog{margin-top:10px;max-height:220px;overflow:auto;font-size:13px}.rlog>div{display:flex;gap:10px;padding:5px 2px;border-top:1px solid var(--line)}.rlog span{color:var(--muted);min-width:76px}
+.rov{position:fixed;inset:0;z-index:300;background:rgba(20,24,30,.55);display:grid;place-items:center;padding:16px}
+.rbox{background:#fff;border-radius:18px;padding:26px 22px;max-width:380px;width:100%;text-align:center;display:flex;flex-direction:column;gap:10px}
+.rbox h2{margin:0;font-size:20px}.rbox p{margin:0;font-size:14px}
+.rmark{width:96px;height:96px;border-radius:50%;margin:0 auto 4px;display:grid;place-items:center;color:#fff;font-size:22px;font-weight:700;letter-spacing:.1em}
+.rmark.in{background:#1F7A4D}.rmark.out{background:#B3412F}
+.rwarn{background:#FFF4E0;color:#7A4B00;border-radius:10px;padding:8px 10px}
+@media (prefers-reduced-motion:reduce){.sw span,.sw span::after{transition:none}}
+.rmark.key{background:#1B1F24;font-size:18px}.rmark.key.back{background:#5A6270}
+
+
+
+
+
+
+
+
+
+
+
+
+.sumc{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sumc a{display:inline-flex;align-items:center;gap:8px;padding:6px 8px 6px 14px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-size:13px;border:1px solid rgba(255,255,255,.22)}
+.sumc a:hover{background:rgba(255,255,255,.24)}
+.sumc a b{background:#fff;color:#1B2540;border-radius:999px;min-width:24px;padding:1px 8px;text-align:center;font-size:12.5px}
+.sumc a.now b{background:#F4C95D}
+.tdl{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap;margin-left:auto}
+.tdl.over{background:#FBE3E3;color:#B42318}.tdl.soon{background:#FFF1D6;color:#9A5B00}
+#tasks{scroll-margin-top:16px}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}.quick .card{margin:0}
+@media(max-width:760px){.quick{grid-template-columns:1fr}}
+.favs{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.fav{display:inline-flex;align-items:center;gap:2px}
+.fav a{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;font-size:13.5px;background:var(--surface)}
+.fav a:hover{border-color:var(--ai);background:var(--ai-soft)}
+.fx{all:unset;cursor:pointer;width:26px;height:26px;display:grid;place-items:center;border-radius:7px;color:var(--muted);font-size:14px}.fx:hover:not([disabled]){background:var(--sunken);color:var(--ink)}.fx[disabled]{opacity:.3;cursor:default}
+.qic{width:26px !important;height:26px !important;flex:none;border-radius:7px !important;margin:0 !important}
+.quick .trow{display:flex !important;align-items:center !important;gap:10px !important;text-decoration:none !important;color:var(--ink) !important;padding:9px 4px !important;border-top:1px solid var(--line)}
+.quick .trow b{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.quick .trow:hover b{text-decoration:underline}
+.qic{display:inline-block !important;background-size:cover !important}
+
+/* theme-gradient */
+html:root{--muted:#5F677C;--theme:#4A6FC0;--theme-soft:#C9D4EC;--theme-tint:#6585C9;--ai:#4A6FC0;--ai-2:#3D5B9D;--ai-soft:#E9EEF7}
+html{background:var(--theme-tint)}
+body{background:transparent;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#fff 0%,var(--theme-soft) 28%,var(--theme-tint) 100%)}
+.side{background:linear-gradient(170deg,var(--band) 0%,#24304D 60%,#616A7F 100%) !important}
+.side .me .r{color:rgba(255,255,255,.82) !important}
+.side .me button{color:#fff !important}
+.ptop{background:linear-gradient(160deg,var(--band) 0%,#24304D 50%,#293D6A 100%) !important}
+.pmain{position:relative;z-index:1}
+.login .seal,.brand .seal,.pubhead .seal{background:url(icon-192.png) center/cover no-repeat !important;border:none !important;border-radius:24% !important;transform:none !important;box-shadow:0 6px 16px rgba(0,0,0,.18) !important}
+.login .seal{box-shadow:0 12px 28px rgba(0,0,0,.22) !important}
+.login .seal svg,.brand .seal svg,.pubhead .seal svg{display:none}
+html:has(.pubwrap){background:var(--theme-soft)}
+html:has(.pubwrap) body::before{background:linear-gradient(180deg,#fff 0%,var(--theme-soft) 100%)}
+.content :is(p,label,span).muted:not(.card *,.modal *,.sheet *,.tile *,.fsec *,.stat *,.stats *,.login *,.empty *,.paper *,.side-card *,table *,.topbar *,.ux-intro *,.ev *,#modal *,.bulkbar *,.dcard *,.inline .btn){display:inline-block;width:fit-content;max-width:100%;background:rgba(255,255,255,.96);color:#4A5470 !important;padding:6px 12px !important;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.content p.muted.draft-hint{margin-left:auto !important}
+@media screen and (prefers-color-scheme:dark){
+html:root{color-scheme:dark;--paper:#10141C;--surface:#1A202B;--sunken:#141922;--ink:#E7EAF1;--ink-2:#BAC2D3;--muted:#949CB0;--line:#2B3342;--line-2:#3B4557;--ai-soft:#28344C;--shu-soft:#3A2224;--theme-soft:#1E283C;--theme-tint:#293D6A}
+body::before{background:linear-gradient(180deg,#10141C 0%,var(--theme-soft) 35%,var(--theme-tint) 100%)}
+html:has(.pubwrap) body::before{background:linear-gradient(180deg,#10141C 0%,var(--theme-soft) 100%)}
+html:has(.pubwrap){background:var(--theme-soft)}
+a{color:#6E8CCD}
+.btn,input,select,textarea,.tool,.rbox,.ckbig,.appc,.btn.ng,.btn.warn{background:var(--surface);color:var(--ink)}
+html:root{--ai:#6E8CCD;--ai-2:#8BA3D7}
+.btn.primary{background:#4A6FC0 !important;border-color:#4A6FC0 !important;color:#fff !important}.btn.primary:hover{background:#3D5B9D !important}
+.vchart .col .b,.hrow .t>div,.bar>div{background:#6E8CCD}
+.appc{background:var(--surface) !important;color:var(--ink) !important}
+.month h2 .mhead{color:var(--ai) !important}
+.fsec>h2,.fsec h2{color:var(--ai) !important}
+.req{color:#FF8E87 !important}
+.side nav button.active{background:rgba(255,255,255,.92);color:#1B2540}
+.hist>div::before{background:var(--surface)}
+[style*="background:#F"],[style*="background:#E"],[style*="background: #F"],[style*="background:#f"],[style*="background:#e"]{color:#1B2540}
+input::placeholder,textarea::placeholder{color:#7C849A}
+.content :is(p,label,span).muted:not(.card *,.modal *,.sheet *,.tile *,.fsec *,.stat *,.stats *,.login *,.empty *,.paper *,.side-card *,table *,.topbar *,.ux-intro *,.ev *,#modal *,.bulkbar *,.dcard *,.inline .btn){background:rgba(26,32,43,.96);color:#BAC2D3 !important}
+}
+.seal.app-ic{background:var(--img) center/cover no-repeat !important;border:none !important;border-radius:24% !important;transform:none !important;box-shadow:0 4px 10px rgba(0,0,0,.15) !important}
+.seal.app-ic svg{display:none}
+.sec-t,.pmain>p.muted{display:inline-block;background:rgba(255,255,255,.96);color:#4A5470 !important;padding:4px 12px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.pmain>p.muted{border-radius:12px;padding:8px 14px}
+@media screen and (prefers-color-scheme:dark){.sec-t,.pmain>p.muted{background:rgba(26,32,43,.9);color:#BAC2D3 !important}}
+@media screen and (prefers-color-scheme:dark){
+html .side nav button.active,html input,select,textarea,html .btn,html .btn.warn,html .btn.ng,html .hist>div::before,html .tool,html .sw span::after,html .rbox,html .sumc a b,html .appc,html .inst .ib,html .xs input{background:var(--surface);color:var(--ink)}
+html .due,html .rstate.on,html .rwarn,html .tdl.over,html .tdl.soon,html .ev,html .xi mark{--ink:#1B2540;--ink-2:#4A5470;--muted:#6B7385;--line:#E1E5EC;--line-2:#CDD3DE;--surface:#FFFFFF;--sunken:#EEF1F5;color-scheme:light}
+html tr.row:hover td,html .btn.warn:hover,html .btn.ng:hover,html .sw span,html .sumc a.now b{--ink:#1B2540;--ink-2:#4A5470;--muted:#6B7385;--line:#E1E5EC;--line-2:#CDD3DE;--surface:#FFFFFF;--sunken:#EEF1F5;color-scheme:light;color:#1B2540}
+[style*="background:#F"],[style*="background:#E"],[style*="background: #F"],[style*="background:#f"],[style*="background:#e"],[style*="background:#fff"]{--ink:#1B2540;--ink-2:#4A5470;--muted:#6B7385;--line:#E1E5EC;--line-2:#CDD3DE;--surface:#FFFFFF;--sunken:#EEF1F5;color-scheme:light;color:#1B2540}
+.side nav button.active{background:rgba(255,255,255,.92) !important;color:#1B2540 !important}
+}
+@media print{body::before{display:none}html{background:#fff}}
+/* /theme-gradient */
+</style>
+
+<style>
+/* ---- TANE 追加 ---- */
+.fsec{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);padding:6px 24px 22px;margin-bottom:16px;display:grid;grid-template-columns:120px 1fr;gap:0 22px}
+.fsec>h2{grid-column:1;font-family:var(--mincho);font-weight:900;font-size:16px;margin:18px 0 0;line-height:1.5;color:var(--band)}
+.fsec>div{grid-column:2;min-width:0}
+.fsec .hint{font-size:12.5px;color:var(--muted);margin:16px 0 0}
+.rows{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.rowi{display:grid;grid-template-columns:1fr 1fr 34px;gap:8px;align-items:start}
+.rowi.b{grid-template-columns:1fr 160px 34px}
+.rowi textarea{min-height:60px}
+.x{all:unset;cursor:pointer;width:34px;height:38px;display:grid;place-items:center;border-radius:6px;color:var(--muted);font-size:18px}
+.x:hover{background:var(--sunken);color:var(--ng)}
+.total{display:flex;justify-content:flex-end;gap:12px;margin-top:10px;font-size:14px}
+.total b{font-size:18px;font-variant-numeric:tabular-nums}
+.sticky-bar{position:sticky;bottom:0;background:linear-gradient(transparent,var(--paper) 30%);padding:18px 0 10px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.req{color:var(--shu);margin-left:3px}
+.dsec{margin-top:18px}
+.dsec h3{font-family:var(--mincho);font-weight:900;font-size:15px;margin:0 0 6px;padding-bottom:4px;border-bottom:1px solid var(--line);color:var(--band)}
+.b-draft{color:var(--muted)}
+.ev{font-size:11px;font-weight:700;color:var(--band);background:#E6F0EA;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:1px;white-space:nowrap}
+@media(max-width:860px){.fsec{grid-template-columns:1fr;padding:4px 16px 18px}.fsec>h2,.fsec>div{grid-column:1}.rowi,.rowi.b{grid-template-columns:1fr 34px}.rowi>:nth-child(2){grid-column:1}.rowi .x{grid-row:1;grid-column:2}}
+</style>
+<style>
+.ptop{background:var(--band);color:#fff;padding:22px 0 64px}
+.ptop .in,.pmain{max-width:1040px;margin:0 auto;padding:0 24px}
+.ptop .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ptop .brand{padding:0}
+.ptop .brand b{font-size:20px}
+.ptop .who{font-size:13px;color:#C9D1E6;text-align:right}
+.ptop .who button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-size:12px}
+.hello{margin-top:34px}
+.hello h1{font-family:var(--mincho);font-weight:900;font-size:28px;margin:0;letter-spacing:.04em}
+.hello p{margin:4px 0 0;color:#C9D1E6;font-size:14px}
+.pmain{margin-top:-40px;padding-bottom:60px}
+.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.appc{background:#fff;border:1px solid var(--line);border-radius:var(--r-l);padding:20px 22px;display:flex;flex-direction:column;gap:12px;text-decoration:none;color:var(--ink);position:relative;transition:border-color .15s,box-shadow .15s}
+.appc:hover{border-color:var(--line-2);box-shadow:0 6px 20px rgba(19,26,46,.08)}
+.appc .h{display:flex;align-items:center;gap:12px}
+.appc .seal{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-family:var(--mincho);font-weight:900;font-size:20px;color:var(--shu);background:#fff;border:2px solid var(--shu);transform:rotate(-8deg);flex:none;box-shadow:0 0 0 5px var(--c)}
+.appc .nm{font-family:var(--mincho);font-weight:900;font-size:20px;letter-spacing:.12em}
+.appc .ds{font-size:12.5px;color:var(--muted)}
+.appc .tx{font-size:13.5px;color:var(--ink-2);margin:0}
+.appc .ft{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-2)}
+.appc .todo{display:flex;gap:8px;flex-wrap:wrap}
+.pill{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--shu-soft);color:var(--shu)}
+.pill.q{background:var(--sunken);color:var(--muted);font-weight:500}
+.appc.off{opacity:.55;pointer-events:none}
+.tasks .trow{display:flex;align-items:baseline;gap:10px;padding:10px 4px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}
+.tasks .trow:hover{background:var(--sunken)}
+.tasks .tapp{font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--muted);min-width:64px}
+.tasks .tkind{font-size:12px;border-radius:999px;padding:1px 9px;background:var(--sunken);color:var(--muted);white-space:nowrap}
+.tasks .tkind.now{background:var(--shu-soft);color:var(--shu);font-weight:700}
+.tasks .trow b{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tasks .tdue{font-size:12px;white-space:nowrap}
+@media (max-width:560px){.tasks .trow{flex-wrap:wrap;gap:4px 8px}.tasks .trow b{flex-basis:100%;white-space:normal}.tasks .tapp{min-width:0}}
+.inst{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.1);font-size:13px;line-height:1.5}
+.inst span{flex:1}
+.inst .ib{all:unset;cursor:pointer;background:#fff;color:#1B2540;font-weight:700;border-radius:999px;padding:7px 14px;white-space:nowrap;font-size:13px}
+.inst .ix{all:unset;cursor:pointer;opacity:.7;padding:4px 6px;font-size:16px}
+.inst .ib:focus-visible,.inst .ix:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.sec-t{font-size:13px;color:var(--muted);margin:28px 0 10px}
+@media(max-width:600px){.ptop .in,.pmain{padding:0 14px}.hello h1{font-size:22px}}
+</style>
+<style>
+/* すべてのアプリから探す */
+.xs{margin-top:20px}
+.xs input{width:100%;max-width:620px;border:0;border-radius:999px;padding:13px 20px;font-size:15px;background:#fff;color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.xs input:focus-visible{outline:3px solid rgba(255,255,255,.45);outline-offset:2px}
+.xsum{font-size:13px;color:var(--ink-2);margin:0 0 12px;background:var(--surface);border:1px solid var(--line);border-radius:999px;display:inline-block;padding:6px 14px}.xsum span{color:var(--muted);margin-left:6px}
+.xg{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);padding:16px 18px;margin-bottom:14px}
+.xg h2{display:flex;align-items:center;gap:8px;font-size:15px;margin:0 0 6px}
+.xg h2 small{font-weight:400;color:var(--muted);font-size:12px}.xg h2 em{font-style:normal;margin-left:auto;font-size:12px;color:var(--muted);font-weight:400}
+.seal.sm{width:26px;height:26px;font-size:13px;color:var(--ink);border:0;border-radius:50%;display:inline-grid;place-items:center;font-family:var(--mincho);font-weight:900;flex:none}
+.xi i{display:block;font-style:normal;font-size:12.5px;color:var(--ink-2);margin-top:2px}
+.xi{display:block;padding:9px 2px;border-top:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.xi b{display:block;font-weight:600;font-size:14.5px}.xi span{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
+.xi:hover b{text-decoration:underline;text-underline-offset:3px}
+.xi mark{background:#FFF1B8;color:inherit;border-radius:2px;padding:0 1px}
+.xmore{all:unset;cursor:pointer;font-size:13px;color:var(--ai,#2E3B5C);padding:8px 2px 0;display:inline-block;text-decoration:underline;text-underline-offset:3px}
+</style>
+<!-- jichi-motion: 読み込み中の動き・画面切り替えのモーション（自治会アプリ共通） -->
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<style id="jichi-motion">
+/* 通信中：画面上部の細いバー */
+#jm-bar{position:fixed;top:0;left:0;right:0;height:3px;z-index:60;pointer-events:none;opacity:0;transition:opacity .25s;overflow:hidden}
+#jm-bar.on{opacity:1}
+#jm-bar::before{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;border-radius:0 3px 3px 0;background:var(--band,var(--ai,#2E3B5C));animation:jm-bar 1.15s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes jm-bar{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+/* 処理中の覆い：くるくる＋文字を少し遅らせて出す（一瞬で終わる処理ではちらつかない） */
+.busy{grid-auto-flow:row;align-content:center;justify-items:center;gap:14px;animation:jm-fade .2s .12s both}
+.busy::before{content:"";width:26px;height:26px;border-radius:50%;border:2.5px solid rgba(46,59,92,.16);border-top-color:var(--band,var(--ai,#2E3B5C));animation:jm-spin .8s linear infinite}
+@keyframes jm-spin{to{transform:rotate(360deg)}}
+body:has(.jm-load) .busy{display:none}
+@keyframes jm-fade{from{opacity:0}to{opacity:1}}
+/* 最初の読み込み：画面の形をうっすら見せる */
+.jm-load{max-width:880px;margin:0 auto;padding:56px 24px;display:block}
+.jm-load .jm-st{display:flex;align-items:center;gap:10px;color:var(--muted,#6B7385);font-size:13px;margin-bottom:26px;min-height:26px}
+.jm-load .jm-st::before{content:"";flex:none;width:16px;height:16px;border-radius:50%;border:2px solid rgba(46,59,92,.16);border-top-color:var(--band,var(--ai,#2E3B5C));animation:jm-spin .8s linear infinite}
+.jm-load .jm-sub{display:block;font-size:12px;color:var(--muted,#6B7385);opacity:0;transition:opacity .4s;margin-top:2px}
+.jm-load.slow .jm-sub{opacity:1}
+.jm-sk{border-radius:10px;background:linear-gradient(90deg,rgba(46,59,92,.06) 0%,rgba(46,59,92,.11) 40%,rgba(46,59,92,.06) 80%);background-size:300% 100%;animation:jm-shine 1.4s ease-in-out infinite;margin-bottom:14px}
+.jm-sk.t{height:28px;width:42%;margin-bottom:22px}
+.jm-sk.c{height:92px}
+.jm-sk.c:nth-of-type(3){height:132px;animation-delay:.12s}
+.jm-sk.c:nth-of-type(4){animation-delay:.24s}
+@keyframes jm-shine{from{background-position:100% 0}to{background-position:0 0}}
+/* 画面の切り替え：ふわっと出す */
+.jm-in{animation:jm-in .26s cubic-bezier(.2,.7,.2,1) both}
+.jm-in .card{animation:jm-in .3s cubic-bezier(.2,.7,.2,1) both}
+.jm-in .card:nth-child(2){animation-delay:.03s}.jm-in .card:nth-child(3){animation-delay:.06s}.jm-in .card:nth-child(4){animation-delay:.09s}.jm-in .card:nth-child(n+5){animation-delay:.12s}
+@keyframes jm-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* 通知（トースト）を下からすっと */
+.toast{animation:jm-toast .24s cubic-bezier(.2,.7,.2,1)}
+@keyframes jm-toast{from{opacity:0;transform:translate(-50%,10px)}}
+/* スマホ：上部のボタンが画面からはみ出さないように折り返す */
+@media(max-width:860px){.topbar .inline{flex-wrap:wrap;justify-content:flex-end}.toast{max-width:calc(100vw - 32px)}}
+@media (prefers-reduced-motion:reduce){#jm-bar::before,.jm-sk,.busy::before,.jm-load .jm-st::before{animation-duration:2.4s}.jm-in,.jm-in .card,.toast,.busy{animation:none}}
+</style>
+<script>
+(function () {
+  // ---- 通信中のバー（0.15秒以上かかる通信だけ表示） ----
+  var n = 0, t = null, bar = null;
+  function show() { if (!bar) { bar = document.createElement("div"); bar.id = "jm-bar"; document.body.appendChild(bar); } bar.classList.add("on"); }
+  function hide() { clearTimeout(t); t = null; if (bar) bar.classList.remove("on"); }
+  var f = window.fetch.bind(window);
+  window.fetch = function (u) {
+    var track = /script\.google(usercontent)?\.com|\/api$/.test(String(u && u.url || u));
+    if (track) { n++; if (!t) t = setTimeout(show, 150); }
+    var p = f.apply(window, arguments);
+    if (track) p.then(done, done);
+    return p;
+  };
+  function done() { n = Math.max(0, n - 1); if (!n) hide(); }
+
+  // ---- 最初の「読み込み中…」を、画面の形のプレースホルダーに ----
+  var LOADER = '<div class="jm-load" role="status" aria-live="polite"><div class="jm-st"><span>読み込み中…<span class="jm-sub">サーバーの準備に数秒かかることがあります</span></span></div>'
+    + '<div class="jm-sk t"></div><div class="jm-sk c"></div><div class="jm-sk c"></div><div class="jm-sk c"></div></div>';
+  function upgrade(root) {
+    var els = root.querySelectorAll ? root.querySelectorAll(".center.muted") : [];
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (/^\s*読み込み中…?\s*$/.test(el.textContent)) {
+        var w = document.createElement("div"); w.innerHTML = LOADER; var ld = w.firstChild;
+        el.replaceWith(ld); setTimeout(function () { ld.classList.add("slow"); }, 2500);
+      }
+    }
+  }
+
+  // ---- 画面が切り替わったときだけ、中身をふわっと出す（同じ画面の更新では動かさない） ----
+  var sig = null, queued = false;
+  function signature(app) {
+    var a = app.querySelector("nav .active, nav button.on, .tabs .on, .tabs .active");
+    var h = app.querySelector(".topbar h1, .crumb, .pagehead h1, h1");
+    return [location.hash, location.search, app.querySelector(".jm-load") ? "L" : "", app.querySelector(".login") ? "G" : "",
+      a ? a.textContent : "", h ? h.textContent.slice(0, 60) : ""].join("|");
+  }
+  function check() {
+    queued = false;
+    var app = document.getElementById("app"); if (!app) return;
+    upgrade(app);
+    var s = signature(app);
+    if (s === sig) return;
+    var first = sig === null; sig = s;
+    if (first && app.querySelector(".jm-load")) return;
+    var target = app.querySelector("main, .pmain") || app.firstElementChild;
+    if (!target || target.classList.contains("jm-load")) return;
+    target.classList.remove("jm-in"); void target.offsetWidth; target.classList.add("jm-in");
+    setTimeout(function () { target.classList.remove("jm-in"); }, 700);
+  }
+  function start() {
+    var app = document.getElementById("app"); if (!app) return;
+    check();
+    new MutationObserver(function () { if (!queued) { queued = true; requestAnimationFrame(check); } }).observe(app, { childList: true, subtree: true });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+
+  // ---- ?open=ID で開いたら、画面の準備ができたところでその項目を開く（ポータルの検索から来たとき） ----
+  var openId = new URLSearchParams(location.search).get("open");
+  if (openId) {
+    var tries = 0, ti = setInterval(function () {
+      if (++tries > 200) return clearInterval(ti);
+      if (window.App && typeof App.open === "function" && document.querySelector(".shell")) {
+        clearInterval(ti);
+        setTimeout(function () { try { App.open(openId); } catch (e) {} history.replaceState(null, "", location.pathname + location.hash); }, 250);
+      }
+    }, 100);
+  }
+})();
+</script>
+<!-- /jichi-motion -->
+<!-- QR の部品（qrcode-generator 1.4.4・MIT）。外部のサイトが書き換えられても影響を受けないよう、このリポジトリに置いたものを読む -->
+<script src="qrcode.js"></script>
+<script>
+/* ===== 自治会アプリ 共通の使い勝手（全アプリ共通・ビルド時に埋め込み） =====
+ * 1. 削除・送信の取り消し（数秒待ってからサーバーへ送る）
+ * 2. 入力の一時保存のお知らせ
+ * 3. 不具合の報告
+ * 4. はじめての人向けの案内
+ * 5. 小さな「読み込み中…」を形のプレースホルダーに
+ * 6. スマホでは下にタブバー（CSS）
+ */
+(function () {
+  "use strict";
+  var seg = location.pathname.split("/").filter(Boolean);
+  var APP = (seg[seg.length - 1] === "index.html" ? seg[seg.length - 2] : seg[seg.length - 1]) || "";
+  APP = APP.toLowerCase();
+  var NAME = { ringi: "HANKO", tane: "TANE", utsusu: "UTSUSU", fumi: "FUMI", shirase: "SHIRASE", tsudoi: "TSUDOI", tsunagu: "TSUNAGU", shiori: "SHIORI", soroban: "SOROBAN", kagi: "KAGI", tobira: "TOBIRA" }[APP] || APP.toUpperCase();
+  var REPORT_TO = "30l0044@ngu.ac.jp";               // 不具合報告の宛先（ビルド時に差し込む。未設定なら宛先なしでメールを開く）
+  if (/^__/.test(REPORT_TO)) REPORT_TO = "";
+  var PUBLIC = /[?&](s|p|ci)=/.test(location.search);   // 外部の方の画面（署名・回答・受付）
+  var LS = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+
+  // ---------- 共通の見た目 ----------
+  var css = "" +
+    ".ux-undo{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10050;display:flex;align-items:center;gap:12px;background:#1B2540;color:#fff;padding:10px 10px 10px 18px;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.28);font-size:14px;max-width:calc(100vw - 24px);overflow:hidden}" +
+    ".ux-undo i{position:absolute;left:0;bottom:0;height:3px;background:#F4C95D;width:100%;transform-origin:left;animation:ux-cd var(--t) linear forwards}" +
+    "@keyframes ux-cd{to{transform:scaleX(0)}}" +
+    ".ux-undo button{all:unset;cursor:pointer;padding:7px 12px;border-radius:9px;font-weight:700;font-size:13.5px;white-space:nowrap}" +
+    ".ux-undo .u{background:#F4C95D;color:#1B2540}.ux-undo .n{color:#C9D1E6}" +
+    ".ux-undo button:focus-visible{outline:2px solid #fff;outline-offset:2px}" +
+    ".ux-saved{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;background:rgba(27,37,64,.86);color:#fff;font-size:12px;padding:5px 11px;border-radius:999px;opacity:0;transition:opacity .25s;pointer-events:none}" +
+    ".ux-saved.on{opacity:1}" +
+    ".ux-rep{all:unset;cursor:pointer;font-size:12px;text-decoration:underline;text-underline-offset:3px;opacity:.85;margin-top:6px;display:inline-block}" +
+    ".side .me .ux-rep{display:block;margin-top:8px}" +
+    ".ux-foot{display:none;justify-content:center;gap:8px;margin-top:22px}@media (max-width:860px){.ux-foot{display:flex}}" +
+    ".ux-rep3{display:none;margin:0;width:fit-content;text-align:center;background:rgba(255,255,255,.96);color:#4A5470;padding:6px 14px;border-radius:999px;opacity:1}" +
+    "@media (prefers-color-scheme:dark){.ux-rep3{background:rgba(26,32,43,.9);color:#BAC2D3}}" +
+    "@media (max-width:860px){.topbar{flex-wrap:wrap;row-gap:10px}.topbar h1{white-space:nowrap;flex:1 1 100%}.topbar .inline{flex:1 1 100%;justify-content:flex-start !important}}" +
+    "@media (max-width:860px){.ux-rep3{display:block}}" +
+    ".ux-ov{position:fixed;inset:0;z-index:10060;background:rgba(15,20,32,.45);display:grid;place-items:center;padding:16px}" +
+    ".ux-box{background:var(--surface,#fff);color:var(--ink,#1B2540);border-radius:18px;max-width:520px;width:100%;padding:22px 22px 18px;box-shadow:0 24px 60px rgba(0,0,0,.3);max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box}" +
+    ".ux-box h2{margin:0 0 6px;font-size:18px}.ux-box p{margin:0 0 10px;font-size:13.5px;line-height:1.7;color:var(--ink-2,#4A5470)}" +
+    ".ux-box textarea{width:100%;min-height:96px;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid var(--line-2,#CDD3DE);font:inherit;font-size:14px;background:var(--surface,#fff);color:var(--ink,#1B2540)}" +
+    ".ux-box pre{white-space:pre-wrap;word-break:break-all;font-size:11.5px;background:var(--sunken,#EEF1F5);border-radius:10px;padding:10px 12px;margin:10px 0;max-height:140px;overflow:auto;color:var(--ink-2,#4A5470)}" +
+    ".ux-acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}" +
+    ".ux-acts button,.ux-acts a{all:unset;cursor:pointer;padding:9px 16px;border-radius:10px;font-size:14px;font-weight:600;border:1px solid var(--line-2,#CDD3DE);text-align:center}" +
+    ".ux-acts .p{background:var(--ai,#2F4F9A);border-color:var(--ai,#2F4F9A);color:#fff}" +
+    ".ux-acts button:focus-visible,.ux-acts a:focus-visible{outline:2px solid var(--ai,#2F4F9A);outline-offset:2px}" +
+    ".ux-steps{display:grid;gap:10px;margin:12px 0 4px}.ux-steps div{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:12px;background:var(--sunken,#EEF1F5)}" +
+    ".ux-steps b{display:block;font-size:14.5px;margin-bottom:2px;color:var(--ink,#1B2540)}.ux-steps span{font-size:13px;line-height:1.6;color:var(--ink-2,#4A5470)}" +
+    ".ux-steps em{flex:none;font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--ai,#2F4F9A);color:#fff;font-weight:700;font-size:13px}" +
+    ".ux-intro{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:0 0 14px;border-radius:14px;background:var(--surface,#fff);border:1px solid var(--line,#E1E5EC);box-shadow:0 2px 10px rgba(0,0,0,.05);font-size:13.5px;color:var(--ink,#1B2540)}" +
+    ".ux-intro span{flex:1;line-height:1.6}.ux-intro a{font-weight:700;color:var(--ai,#2F4F9A);white-space:nowrap}" +
+    ".ux-intro button{all:unset;cursor:pointer;color:var(--muted,#7A8297);font-size:18px;line-height:1;padding:2px 6px;border-radius:6px}" +
+    ".ux-shim{color:transparent !important;display:block;min-height:14px;width:min(320px,70%);border-radius:7px;background:linear-gradient(90deg,var(--sunken,#EEF1F5) 25%,var(--line,#E1E5EC) 50%,var(--sunken,#EEF1F5) 75%) !important;background-size:200% 100% !important;animation:ux-sh 1.3s ease-in-out infinite;user-select:none}" +
+    ".ux-shim.inl{display:inline-block;width:120px;vertical-align:middle}" +
+    "@keyframes ux-sh{0%{background-position:100% 0}100%{background-position:-100% 0}}" +
+    "@media (prefers-reduced-motion:reduce){.ux-shim{animation:none}.ux-undo i{animation:none}}" +
+    /* スマホでは、各アプリの切り替えボタンを画面の下に並べる */
+    "@media (max-width:860px){" +
+    ".shell .side nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;flex-direction:row;gap:4px;overflow-x:auto;padding:7px 8px calc(7px + env(safe-area-inset-bottom));margin:0;background:rgba(255,255,255,.97);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line,#E1E5EC);box-shadow:0 -6px 18px rgba(0,0,0,.08);scrollbar-width:none}" +
+    ".shell .side nav::-webkit-scrollbar{display:none}" +
+    ".shell .side nav button,.shell .side nav a{flex:1 0 auto;min-width:68px;justify-content:center;text-align:center;color:var(--ink-2,#4A5470) !important;background:transparent !important;font-size:12.5px;padding:10px 10px !important;border-radius:10px;white-space:nowrap}" +
+    ".shell .side nav button.active,.shell .side nav a.active{background:var(--ai-soft,#E8EEF9) !important;color:var(--ai,#2F4F9A) !important;font-weight:700}" +
+    ".shell{padding-bottom:calc(66px + env(safe-area-inset-bottom))}" +
+    ".sticky-bar{bottom:calc(60px + env(safe-area-inset-bottom)) !important}" +
+    ".toast,#toast,.ux-saved{bottom:calc(80px + env(safe-area-inset-bottom)) !important}" +
+    ".ux-undo{bottom:calc(76px + env(safe-area-inset-bottom))}" +
+    "}" +
+    "@media (max-width:860px) and (prefers-color-scheme:dark){.shell .side nav{background:rgba(26,32,43,.97);border-top-color:#2B3342}}";
+  css += ":where(button,a,[tabindex],summary,input[type=checkbox],input[type=radio]):focus-visible{outline:2px solid var(--ai,#2F4F9A);outline-offset:2px}" +
+    ".ux-skip{position:fixed;left:12px;top:-60px;z-index:10080;background:#1B2540;color:#fff;padding:10px 16px;border-radius:10px;font-weight:700;text-decoration:none}.ux-skip:focus{top:12px}";
+  var st = document.createElement("style"); st.textContent = css; (document.head || document.documentElement).appendChild(st);
+
+  // ---------- 最近のエラーを覚えておく（報告に添える） ----------
+  var ERR = [];
+  function note(kind, msg) { ERR.push({ at: new Date().toLocaleTimeString("ja-JP"), kind: kind, msg: String(msg || "").slice(0, 300) }); if (ERR.length > 8) ERR.shift(); ERR.last = Date.now(); }
+  window.addEventListener("error", function (e) { note("画面", e.message); });
+  window.addEventListener("unhandledrejection", function (e) { if (e.reason && e.reason.uxUndo) return; note("画面", e.reason && (e.reason.message || e.reason)); });
+
+  // ---------- 1. 削除・送信の取り消し ----------
+  var UNDO = { "delete": "削除", del: "削除", delShoot: "削除", ckDel: "削除", tplDel: "削除", delUser: "削除", delegDel: "取り消し", send: "送信", remind: "送信", revoke: "取り消し", cancel: "取り消し", "void": "取り消し" };
+  var WAIT = 5;
+  function undoWait(label) {
+    return new Promise(function (ok, ng) {
+      var old = document.querySelector(".ux-undo"); if (old) old.remove();
+      var el = document.createElement("div"); el.className = "ux-undo"; el.setAttribute("role", "status"); el.style.setProperty("--t", WAIT + "s");
+      el.innerHTML = "<span>" + WAIT + "秒後に" + label + "します</span><button class=\"u\" type=\"button\">取り消す</button><button class=\"n\" type=\"button\">今すぐ</button><i></i>";
+      document.body.appendChild(el);
+      var left = WAIT, sp = el.querySelector("span");
+      var iv = setInterval(function () { left--; if (left > 0) sp.textContent = left + "秒後に" + label + "します"; }, 1000);
+      var to = setTimeout(go, WAIT * 1000);
+      function end() { clearInterval(iv); clearTimeout(to); el.remove(); document.removeEventListener("keydown", key, true); }
+      function go() { end(); ok(); }
+      function key(e) { if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); stop(); } }
+      function stop() { end(); var x = new Error(label + "を取り消しました"); x.uxUndo = true; ng(x); }
+      el.querySelector(".u").onclick = stop; el.querySelector(".n").onclick = go;
+      document.addEventListener("keydown", key, true);
+      setTimeout(function () { el.querySelector(".u").focus(); }, 0);
+    });
+  }
+  var useUndo = !PUBLIC && APP !== "kagi" && APP !== "tobira";
+  var _fetch = window.fetch;
+  window.fetch = function (url, opt) {
+    var u = String(url && url.url || url || "");
+    var isApi = /script\.google(usercontent)?\.com/.test(u) && opt && typeof opt.body === "string";
+    var act = null;
+    if (isApi) { try { act = JSON.parse(opt.body).action; } catch (e) {} }
+    var self = this, args = arguments;
+    var run = function () {
+      return _fetch.apply(self, args).then(function (res) {
+        if (isApi) res.clone().json().then(function (j) { if (j && j.ok === false && j.error) note(act || "通信", j.error); }).catch(function () {});
+        return res;
+      }, function (e) { note(act || "通信", "通信できませんでした（" + (e && e.message || e) + "）"); throw e; });
+    };
+    if (useUndo && act && UNDO[act]) return undoWait(UNDO[act]).then(run);
+    return run();
+  };
+
+  // ---------- 2. 一時保存のお知らせ ----------
+  var savedEl = null, savedT = null, savedLast = 0;
+  try {
+    var _set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) {
+      _set.apply(this, arguments);
+      if (this === window.localStorage && /^draft_/.test(k) && Date.now() - savedLast > 8000 && document.body) {
+        savedLast = Date.now();
+        if (!savedEl) { savedEl = document.createElement("div"); savedEl.className = "ux-saved"; savedEl.setAttribute("aria-hidden", "true"); document.body.appendChild(savedEl); }
+        var t = new Date(); savedEl.textContent = "✓ この端末に一時保存しました " + t.getHours() + ":" + String(t.getMinutes()).padStart(2, "0");
+        savedEl.classList.add("on"); clearTimeout(savedT); savedT = setTimeout(function () { savedEl.classList.remove("on"); }, 1800);
+      }
+    };
+  } catch (e) {}
+
+  // ---------- 3. 不具合の報告 ----------
+  function report() {
+    var info = [
+      "アプリ：" + NAME,
+      "画面：" + location.pathname + (location.hash || "") + (location.search ? "（" + Array.from(new URLSearchParams(location.search).keys()).join("・") + "）" : ""),
+      "日時：" + new Date().toLocaleString("ja-JP"),
+      "画面の大きさ：" + innerWidth + "×" + innerHeight + (matchMedia("(prefers-color-scheme: dark)").matches ? "（ダーク）" : ""),
+      "ブラウザ：" + navigator.userAgent,
+      "最近のエラー：" + (ERR.length ? "\n" + ERR.map(function (x) { return "  " + x.at + " [" + x.kind + "] " + x.msg; }).join("\n") : "なし")
+    ].join("\n");
+    var ov = document.createElement("div"); ov.className = "ux-ov";
+    ov.innerHTML = "<div class=\"ux-box\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"ux-rt\"><h2 id=\"ux-rt\">不具合を報告する</h2>" +
+      "<p>うまく動かなかったときの様子を書いてください。下の情報（どの画面か・最近のエラー）も一緒に送られ、原因を調べるのに使います。</p>" +
+      "<textarea id=\"ux-rq\" placeholder=\"例：企画書の「提出する」を押したら、エラーが出て進めなかった\"></textarea><pre>" + esc(info) + "</pre>" +
+      "<div class=\"ux-acts\"><button type=\"button\" data-x>やめる</button><button type=\"button\" data-c>内容をコピー</button><a class=\"p\" data-m href=\"#\">メールで送る</a></div></div>";
+    document.body.appendChild(ov);
+    var close = function () { ov.remove(); document.removeEventListener("keydown", k); };
+    var k = function (e) { if (e.key === "Escape") close(); };
+    document.addEventListener("keydown", k);
+    ov.addEventListener("click", function (e) { if (e.target === ov) close(); });
+    ov.querySelector("[data-x]").onclick = close;
+    var body = function () { return "【どうなったか】\n" + (ov.querySelector("#ux-rq").value || "（未記入）") + "\n\n【画面の情報】\n" + info; };
+    var cb = ov.querySelector("[data-c]");
+    cb.onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(body()) : Promise.reject()).then(function () { cb.textContent = "コピーしました"; }).catch(function () { prompt("この内容をコピーしてください", body()); }); };
+    ov.querySelector("[data-m]").onclick = function (e) { e.preventDefault(); location.href = "mailto:" + REPORT_TO + "?subject=" + encodeURIComponent("【不具合の報告】" + NAME) + "&body=" + encodeURIComponent(body()); close(); };
+    setTimeout(function () { ov.querySelector("#ux-rq").focus(); }, 0);
+  }
+  window.UXReport = report;
+
+  // ---------- 4. はじめての人向けの案内 ----------
+  var MANUAL = { ringi: "e85548f3", tane: "caf5d816", utsusu: "f95c08f0", shirase: "6bc537bf", tsudoi: "67b2345d", tsunagu: "552fd4e9", fumi: "17bdd791", soroban: "5e007b92", shiori: "5afffe9c" };
+  function intro(main) {
+    if (!MANUAL[APP] || main.querySelector(".ux-intro")) return;
+    var k = "ux_intro_" + APP, n = Number(LS.get(k) || 0);
+    if (n < 0 || n >= 6) return;
+    if (!intro.counted) { intro.counted = true; LS.set(k, String(n + 1)); }
+    var el = document.createElement("div"); el.className = "ux-intro";
+    el.innerHTML = "<span>はじめて使う方へ：" + NAME + " の使い方は、引き継ぎ資料（SHIORI）にまとめてあります。</span><a href=\"../shiori/#/p/" + MANUAL[APP] + "\" target=\"_blank\" rel=\"noopener\">使い方を見る</a><button type=\"button\" aria-label=\"この案内を閉じる\">×</button>";
+    el.querySelector("button").onclick = function () { LS.set(k, "-1"); el.remove(); };
+    main.prepend(el);
+  }
+  function welcome() {
+    if (APP !== "tobira" || LS.get("ux_welcome") || !document.querySelector(".ptop .hello")) return;
+    LS.set("ux_welcome", "1");
+    var ov = document.createElement("div"); ov.className = "ux-ov";
+    ov.innerHTML = "<div class=\"ux-box\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"ux-wt\"><h2 id=\"ux-wt\">ようこそ、自治会アプリへ</h2><p>はじめに、3つだけ覚えておいてください。</p><div class=\"ux-steps\">" +
+      "<div><em>1</em><span><b>ここ（TOBIRA）が入口です</b>自治会のアプリはすべてここから開けます。一度ログインすれば、ほかのアプリにもそのまま入れます。</span></div>" +
+      "<div><em>2</em><span><b>「あなたがやること」を見てください</b>承認・回答・下書きなど、あなたの対応を待っているものがまとめて出ます。</span></div>" +
+      "<div><em>3</em><span><b>困ったら SHIORI と「不具合を報告」</b>使い方は引き継ぎ資料（SHIORI）に。うまく動かないときは、画面の「不具合を報告」から知らせてください。</span></div>" +
+      "</div><div class=\"ux-acts\"><a href=\"../shiori/#/p/2743ed7e\" target=\"_blank\" rel=\"noopener\">使い方を読む</a><button type=\"button\" class=\"p\" data-x>はじめる</button></div></div>";
+    document.body.appendChild(ov);
+    var close = function () { ov.remove(); };
+    ov.querySelector("[data-x]").onclick = close; ov.addEventListener("click", function (e) { if (e.target === ov) close(); });
+    setTimeout(function () { ov.querySelector("[data-x]").focus(); }, 0);
+  }
+
+  // ---------- 5. 小さな「読み込み中…」を形のプレースホルダーに ----------
+  function shim(root) {
+    var els = root.querySelectorAll(".muted, .relc, .ft span");
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.classList.contains("ux-shim") || el.classList.contains("center") || el.children.length) continue;
+      var t = el.textContent.trim();
+      if (t === "読み込み中…" || t === "確認中…") { el.classList.add("ux-shim"); if (el.tagName === "SPAN") el.classList.add("inl"); el.setAttribute("aria-label", t); }
+    }
+  }
+
+
+  // ---------- 6. 表示の設定（文字の大きさ・一覧の表示）… すべてのアプリで共通 ----------
+  var FONT = { s: 0.92, m: 1, l: 1.12, xl: 1.25 }, FONTN = { s: "小", m: "標準", l: "大", xl: "特大" };
+  function applyView() {
+    var f = LS.get("ux_font") || "m"; document.documentElement.style.zoom = FONT[f] || 1;
+    document.documentElement.classList.toggle("ux-list", LS.get("ux_list") === "list");
+  }
+  applyView();
+  window.addEventListener("storage", function (e) { if (e.key === "ux_font" || e.key === "ux_list") applyView(); });
+  function viewMenu() {
+    var ov = document.createElement("div"); ov.className = "ux-ov";
+    var seg = function (name, opts, cur) { return "<div class=\"ux-seg\" role=\"radiogroup\" aria-label=\"" + name + "\">" + opts.map(function (o) { return "<button type=\"button\" role=\"radio\" aria-checked=\"" + (o[0] === cur) + "\" data-v=\"" + o[0] + "\">" + o[1] + "</button>"; }).join("") + "</div>"; };
+    var draw = function () {
+      ov.innerHTML = "<div class=\"ux-box\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"ux-vt\"><h2 id=\"ux-vt\">表示の設定</h2><p>この端末の、すべての自治会アプリに反映されます。</p>" +
+        "<div class=\"ux-vrow\"><b>文字の大きさ</b>" + seg("文字の大きさ", [["s", "小"], ["m", "標準"], ["l", "大"], ["xl", "特大"]], LS.get("ux_font") || "m").replace("ux-seg", "ux-seg f") + "</div>" +
+        "<div class=\"ux-vrow\"><b>一覧の表示</b>" + seg("一覧の表示", [["card", "ゆったり"], ["list", "詰めて表示"]], LS.get("ux_list") === "list" ? "list" : "card").replace("ux-seg", "ux-seg l") + "</div>" +
+        "<p style=\"font-size:12.5px;margin-top:12px\">「詰めて表示」にすると、表の行の間隔が狭くなり、カードで並ぶ一覧（予定・アプリなど）が1行ずつのリストになります。</p>" +
+        "<div class=\"ux-acts\"><button type=\"button\" class=\"p\" data-x>閉じる</button></div></div>";
+      ov.querySelectorAll(".ux-seg.f button").forEach(function (b) { b.onclick = function () { LS.set("ux_font", b.dataset.v); applyView(); draw(); }; });
+      ov.querySelectorAll(".ux-seg.l button").forEach(function (b) { b.onclick = function () { LS.set("ux_list", b.dataset.v); applyView(); draw(); }; });
+      ov.querySelector("[data-x]").onclick = close;
+    };
+    var close = function () { ov.remove(); document.removeEventListener("keydown", k); };
+    var k = function (e) { if (e.key === "Escape") close(); };
+    document.addEventListener("keydown", k); ov.addEventListener("click", function (e) { if (e.target === ov) close(); });
+    draw(); document.body.appendChild(ov); setTimeout(function () { var b = ov.querySelector("[aria-checked=true]"); if (b) b.focus(); }, 0);
+  }
+  window.UXView = viewMenu;
+  st.textContent += ".ux-vrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line,#E1E5EC);flex-wrap:wrap}.ux-vrow b{font-size:14px}" +
+    ".ux-seg{display:inline-flex;border:1px solid var(--line-2,#CDD3DE);border-radius:10px;overflow:hidden}.ux-seg button{all:unset;cursor:pointer;padding:7px 14px;font-size:13.5px;color:var(--ink-2,#4A5470)}" +
+    ".ux-seg button+button{border-left:1px solid var(--line-2,#CDD3DE)}.ux-seg button[aria-checked=true]{background:var(--ai,#2F4F9A);color:#fff;font-weight:700}.ux-seg button:focus-visible{outline:2px solid var(--ai,#2F4F9A);outline-offset:-2px}" +
+    /* 詰めて表示 */
+    ".ux-list table td,.ux-list table th{padding-top:6px !important;padding-bottom:6px !important}.ux-list .card{padding-top:14px;padding-bottom:14px}" +
+    ".ux-list .evs{grid-template-columns:1fr !important;gap:6px !important}.ux-list .ev{flex-direction:row !important;align-items:center;flex-wrap:wrap;gap:4px 14px !important;padding:10px 16px !important}.ux-list .ev .f{margin:0 0 0 auto !important;padding:0 !important}" +
+    ".ux-list .apps{grid-template-columns:1fr !important;gap:8px !important}.ux-list .appc{padding:12px 16px !important}.ux-list .appc .tx{display:none}.ux-list .appc .ft{margin-top:6px !important;padding-top:6px !important}" +
+    ".ux-list .plist>*{padding-top:8px !important;padding-bottom:8px !important}" +
+    /* キーボードの案内 */
+    ".ux-keys{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:10px 0;font-size:13.5px;align-items:center}.ux-keys kbd{font:600 12.5px ui-monospace,Menlo,Consolas,monospace;padding:3px 8px;border:1px solid var(--line-2,#CDD3DE);border-bottom-width:2px;border-radius:6px;background:var(--sunken,#EEF1F5);color:var(--ink,#1B2540);justify-self:start}";
+
+  // ---------- 7. キーボード操作 ----------
+  function typing(e) { var t = e.target; return t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)); }
+  function vis(el) { return el && el.offsetParent !== null && !el.disabled; }
+  function navBtns() { return Array.prototype.filter.call(document.querySelectorAll(".side nav button, .side nav a"), vis).filter(function (b) { return !/を開く$/.test(b.textContent.trim()); }); }
+  function findBtn(re, scope) { return Array.prototype.find.call(document.querySelectorAll(scope || "main button, main a.btn, .topbar button, .topbar a.btn, .side nav button"), function (b) { return vis(b) && re.test(b.textContent.replace(/\s+/g, "")); }); }
+  function keyHelp() {
+    var ov = document.createElement("div"); ov.className = "ux-ov";
+    var n = navBtns().slice(0, 9).map(function (b, i) { return "<kbd>" + (i + 1) + "</kbd><span>" + esc(b.textContent.replace(/\d+$/, "").trim()) + "</span>"; }).join("");
+    ov.innerHTML = "<div class=\"ux-box\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"ux-kt\"><h2 id=\"ux-kt\">キーボードで操作する</h2><p>文字を入力していないときに使えます。</p><div class=\"ux-keys\">" +
+      "<kbd>/</kbd><span>探す（検索欄へ移動）</span><kbd>N</kbd><span>新しく作る</span><kbd>R</kbd><span>最新にする</span><kbd>P</kbd><span>ポータル（TOBIRA）へ</span><kbd>T</kbd><span>表示の設定（文字の大きさなど）</span><kbd>Esc</kbd><span>閉じる・やめる</span><kbd>?</kbd><span>この案内</span>" + n +
+      "</div><div class=\"ux-acts\"><button type=\"button\" class=\"p\" data-x>閉じる</button></div></div>";
+    var close = function () { ov.remove(); document.removeEventListener("keydown", k); };
+    var k = function (e) { if (e.key === "Escape") close(); };
+    document.addEventListener("keydown", k); ov.addEventListener("click", function (e) { if (e.target === ov) close(); });
+    ov.querySelector("[data-x]").onclick = close; document.body.appendChild(ov); ov.querySelector("[data-x]").focus();
+  }
+  document.addEventListener("keydown", function (e) {
+    if (PUBLIC || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || typing(e)) return;
+    if (document.querySelector(".ux-ov, #modal, .modal, .rov, [role=dialog]:not([hidden])")) return;
+    var k = e.key, go = function (el) { if (el) { e.preventDefault(); el.click(); } };
+    if (k === "/") {
+      var q = Array.prototype.find.call(document.querySelectorAll("input[type=search], input#xq, input[placeholder*='探す'], input[placeholder*='キーワード'], input[placeholder*='検索']"), vis);
+      if (q) { e.preventDefault(); q.focus(); q.select && q.select(); }
+    } else if (k === "?") { e.preventDefault(); keyHelp(); }
+    else if (k === "n" || k === "N") go(findBtn(/^(新規作成|新規申請|新しい|新しく作る)/, ".side nav button") || findBtn(/^[＋+]?(.+を作成|.+を書く|記録する|.+を登録|.+を追加|新規申請する|新しい.+)$/));
+    else if (k === "r" || k === "R") go(findBtn(/^最新にする$/));
+    else if (k === "p" || k === "P") { if (APP !== "tobira") { e.preventDefault(); location.href = "../tobira/"; } }
+    else if (k === "t" || k === "T") { e.preventDefault(); viewMenu(); }
+    else if (/^[1-9]$/.test(k)) go(navBtns()[Number(k) - 1]);
+  });
+
+
+  // ---------- 8. お気に入り・最近見たもの（TOBIRA に並べる） ----------
+  var J = { get: function (k) { try { return JSON.parse(LS.get(k) || "[]") || []; } catch (e) { return []; } }, set: function (k, v) { LS.set(k, JSON.stringify(v)); } };
+  if (!LS.get("jichi_session")) { try { localStorage.removeItem("ux_recent"); } catch (e) {} }   // ログアウトしたら消す
+  var BASE = location.pathname.replace(/[^/]*$/, "");
+  function curTitle() { var h = document.querySelector(".topbar h1, .content h1, main h1"); return h ? h.textContent.trim() : NAME; }
+  function curNav() { var a = document.querySelector(".side nav .active, .side nav button.on"); return a ? a.textContent.replace(/\d+$/, "").trim() : ""; }
+  function favUrl() {
+    if (location.hash && location.hash.length > 2) return BASE + location.hash;
+    var n = curNav(); return BASE + (n ? "?go=" + encodeURIComponent(n) : "");
+  }
+  function favLabel() { var n = curNav(); return NAME + "：" + (location.hash && location.hash.length > 2 ? curTitle() : (n || curTitle())); }
+  function isFav() { var u = favUrl(); return J.get("ux_fav").some(function (f) { return f.url === u; }); }
+  function toggleFav() {
+    var u = favUrl(), list = J.get("ux_fav"), i = list.findIndex(function (f) { return f.url === u; });
+    if (i >= 0) list.splice(i, 1); else list.push({ app: NAME, key: APP, label: favLabel(), url: u, at: Date.now() });
+    J.set("ux_fav", list.slice(-16)); paintFav();
+  }
+  function paintFav() {
+    var b = document.querySelector(".ux-fav"); if (!b) return;
+    var on = isFav(); b.textContent = on ? "★ お気に入り" : "☆ お気に入り"; b.setAttribute("aria-pressed", on);
+    b.title = on ? "TOBIRA のお気に入りから外す" : "この画面を TOBIRA のお気に入りに入れる";
+  }
+  function addRecent(o) {
+    if (!o || !o.id) return;
+    var list = J.get("ux_recent").filter(function (x) { return !(x.key === o.key && x.id === o.id); });
+    list.unshift(o); J.set("ux_recent", list.slice(0, 12));
+  }
+  var OPENQ = { tsudoi: "?e=", shirase: "?n=" };
+  function hookOpen() {
+    if (PUBLIC || !window.App || typeof window.App.open !== "function" || window.App.open.__ux || APP === "tobira" || APP === "kagi") return;
+    var orig = window.App.open;
+    var w = function (id) {
+      var r = orig.apply(this, arguments);
+      setTimeout(function () {
+        var h = document.querySelector("#modal h2, .modal h2, .sheet h2, .detail h2, #modal h1, .modal h1, .rd h2");
+        var t = h ? h.textContent.trim() : "";
+        if (t) addRecent({ key: APP, app: NAME, id: String(id), title: t.slice(0, 80), url: BASE + (OPENQ[APP] || "?open=") + encodeURIComponent(id), at: Date.now() });
+      }, 900);
+      return r;
+    };
+    w.__ux = true; window.App.open = w;
+  }
+  function shioriRecent() {
+    var m = /^#\/p\/([^/?]+)/.exec(location.hash); if (APP !== "shiori" || !m) return;
+    setTimeout(function () { var h = document.querySelector(".paper h1, main h1, .content h1"); if (h) addRecent({ key: APP, app: NAME, id: m[1], title: h.textContent.trim().slice(0, 80), url: BASE + "#/p/" + m[1], at: Date.now() }); }, 900);
+  }
+  window.addEventListener("hashchange", shioriRecent);
+  // ?go=（タブの名前）で、その画面を開く（お気に入りから来たとき）
+  var GO = new URLSearchParams(location.search).get("go");
+  function goTab() {
+    if (!GO) return;
+    var b = Array.prototype.find.call(document.querySelectorAll(".side nav button, .side nav a"), function (x) { return x.textContent.replace(/\d+$/, "").trim() === GO; });
+    if (b) { var g = GO; GO = null; if (!b.classList.contains("active")) b.click(); try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {} }
+  }
+  setTimeout(function () { GO = null; }, 15000);
+
+  // ---------- 9. コメントの「@名前」：入力の手伝い ----------
+  function people() {
+    try { if (typeof S !== "undefined" && S && Array.isArray(S.users)) return S.users.filter(function (u) { return u.type !== "group" && u.name; }).map(function (u) { return u.name; }); } catch (e) {}
+    return [];
+  }
+  var mbox = null;
+  function mentionClose() { if (mbox) { mbox.remove(); mbox = null; } }
+  function mention(ta) {
+    var v = ta.value.slice(0, ta.selectionStart), m = /[@＠]([^\s@＠]*)$/.exec(v);
+    if (!m) return mentionClose();
+    var q = m[1], list = people().filter(function (n) { return n.replace(/\s+/g, "").indexOf(q) >= 0; }).slice(0, 6);
+    if (!list.length) return mentionClose();
+    if (!mbox) { mbox = document.createElement("div"); mbox.className = "ux-men"; mbox.setAttribute("role", "listbox"); document.body.appendChild(mbox); }
+    var r = ta.getBoundingClientRect(); mbox.style.left = (r.left + window.scrollX) + "px"; mbox.style.top = (r.bottom + window.scrollY + 4) + "px";
+    mbox.innerHTML = list.map(function (n, i) { return "<button type=\"button\" role=\"option\" " + (i === 0 ? "aria-selected=\"true\"" : "") + " data-n=\"" + esc(n) + "\">@" + esc(n) + "</button>"; }).join("");
+    mbox.querySelectorAll("button").forEach(function (b) { b.onmousedown = function (e) { e.preventDefault(); pick(ta, b.dataset.n); }; });
+  }
+  function pick(ta, name) {
+    var pos = ta.selectionStart, v = ta.value, before = v.slice(0, pos).replace(/[@＠][^\s@＠]*$/, "@" + name.replace(/\s+/g, "") + " ");
+    ta.value = before + v.slice(pos); ta.selectionStart = ta.selectionEnd = before.length; ta.focus(); mentionClose();
+    ta.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  document.addEventListener("input", function (e) { if (e.target && e.target.id === "c-text") mention(e.target); }, true);
+  document.addEventListener("keydown", function (e) {
+    if (!mbox || !e.target || e.target.id !== "c-text") return;
+    var bs = Array.prototype.slice.call(mbox.querySelectorAll("button")), i = bs.findIndex(function (b) { return b.getAttribute("aria-selected") === "true"; });
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); bs[i].removeAttribute("aria-selected"); i = (i + (e.key === "ArrowDown" ? 1 : bs.length - 1)) % bs.length; bs[i].setAttribute("aria-selected", "true"); }
+    else if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); e.stopPropagation(); pick(e.target, bs[i].dataset.n); }
+    else if (e.key === "Escape") { e.stopPropagation(); mentionClose(); }
+  }, true);
+  document.addEventListener("focusout", function (e) { if (e.target && e.target.id === "c-text") setTimeout(mentionClose, 150); }, true);
+  function mentionHint() {
+    var ta = document.getElementById("c-text"); if (!ta || ta.parentNode.querySelector(".ux-mhint")) return;
+    var h = document.createElement("div"); h.className = "ux-mhint"; h.textContent = "「@名前」と書くと、その人にもメールで知らせます"; ta.insertAdjacentElement("afterend", h);
+  }
+  st.textContent += ".ux-men{position:absolute;z-index:10070;background:var(--surface,#fff);border:1px solid var(--line-2,#CDD3DE);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.18);padding:4px;min-width:160px}" +
+    ".ux-men button{all:unset;display:block;cursor:pointer;padding:7px 12px;border-radius:7px;font-size:14px;color:var(--ink,#1B2540)}.ux-men button[aria-selected=true],.ux-men button:hover{background:var(--ai-soft,#E8EEF9);color:var(--ai,#2F4F9A)}" +
+    ".ux-mhint{font-size:12px;color:var(--muted,#7A8297);margin:4px 2px 0}" +
+    ".ux-fav[aria-pressed=true]{color:#9A5B00 !important;border-color:#E9C46A !important;background:#FFF6DB !important}";
+
+
+  // ---------- 10. 読み上げのための手当て（ラベルのない入力欄・名前のないボタン） ----------
+  var uid = 0;
+  function a11y(root) {
+    root.querySelectorAll("input:not([type=hidden]):not([aria-label]):not([aria-labelledby]), select:not([aria-label]):not([aria-labelledby]), textarea:not([aria-label]):not([aria-labelledby])").forEach(function (i) {
+      if (i.closest("label") || (i.id && root.querySelector("label[for=\"" + i.id + "\"]"))) return;
+      // 直前の <label>（for のないもの）をこの欄に結びつける
+      var p = i.previousElementSibling;
+      while (p && p.tagName !== "LABEL" && !/^(INPUT|SELECT|TEXTAREA)$/.test(p.tagName) && p.tagName !== "BR") p = p.previousElementSibling;
+      if (!p && i.parentElement && i.parentElement.previousElementSibling && i.parentElement.previousElementSibling.tagName === "LABEL") p = i.parentElement.previousElementSibling;
+      if (p && p.tagName === "LABEL" && !p.htmlFor && !p.querySelector("input,select,textarea")) { if (!i.id) i.id = "ux-f" + (++uid); p.htmlFor = i.id; return; }
+      // 表の中の欄は「列の見出し＋行のはじめ」を名前にする
+      var td = i.closest("td");
+      if (td) {
+        var tr = td.parentElement, tbl = td.closest("table"), col = Array.prototype.indexOf.call(tr.children, td);
+        var th = tbl && tbl.querySelector("thead tr") ? tbl.querySelector("thead tr").children[col] : null;
+        var rowName = tr.children[0] && tr.children[0] !== td ? tr.children[0].textContent.trim() : "";
+        var nm = [rowName, th ? th.textContent.trim() : ""].filter(Boolean).join(" ");
+        if (nm) { i.setAttribute("aria-label", nm.slice(0, 60)); return; }
+      }
+      var ph = i.getAttribute("placeholder"); if (ph) { i.setAttribute("aria-label", ph); return; }
+      if (i.tagName === "SELECT" && i.options.length) { var o0 = i.options[i.selectedIndex >= 0 ? i.selectedIndex : 0].text; i.setAttribute("aria-label", /年度/.test(o0) ? "年度" : /月/.test(o0) ? "月" : o0.slice(0, 30)); return; }
+      if (i.title) i.setAttribute("aria-label", i.title);
+    });
+    root.querySelectorAll("button:not([aria-label]), a[href]:not([aria-label])").forEach(function (b) {
+      if (b.textContent.trim()) return;
+      var t = b.title || (b.querySelector("img[alt]") || {}).alt; if (t) b.setAttribute("aria-label", t);
+    });
+  }
+
+  // ---------- 画面が描き直されるたびに ----------
+  function addReportLink() {
+    if (PUBLIC) return;
+    var me = document.querySelector(".side .me");
+    if (me && !me.querySelector(".ux-vset")) { var v = document.createElement("button"); v.className = "ux-rep ux-vset"; v.type = "button"; v.textContent = "表示の設定"; v.onclick = viewMenu; me.appendChild(v); }
+    if (me && !me.querySelector(".ux-brep")) { var b = document.createElement("button"); b.className = "ux-rep ux-brep"; b.type = "button"; b.textContent = "不具合を報告"; b.onclick = report; me.appendChild(b); }
+    var tb2 = document.querySelector(".content .topbar .inline");
+    if (tb2 && APP !== "tobira" && !tb2.querySelector(".ux-fav")) { var fb = document.createElement("button"); fb.className = "btn sm ux-fav"; fb.type = "button"; fb.onclick = toggleFav; tb2.insertBefore(fb, tb2.firstChild); }
+    paintFav();
+    var mn = document.querySelector(".content main");
+    if (mn && !mn.querySelector(":scope > .ux-foot")) { var c = document.createElement("div"); c.className = "ux-foot"; c.innerHTML = "<button type=\"button\" class=\"ux-rep ux-rep3\">表示の設定</button><button type=\"button\" class=\"ux-rep ux-rep3\">不具合を報告</button>"; c.children[0].onclick = viewMenu; c.children[1].onclick = report; mn.appendChild(c); }
+    if (APP === "tobira") {
+      var p = document.querySelector(".pmain > p.muted");
+      if (p && !p.querySelector(".ux-rep")) { var d = document.createElement("span"); d.style.cssText = "display:flex;gap:14px;flex-wrap:wrap;margin-top:6px"; d.innerHTML = "<button type=\"button\" class=\"ux-rep\">表示の設定（文字の大きさなど）</button><button type=\"button\" class=\"ux-rep\">うまく動かないときは：不具合を報告</button><button type=\"button\" class=\"ux-rep\">キーボードで操作する（?）</button>"; d.children[0].onclick = viewMenu; d.children[1].onclick = report; d.children[2].onclick = keyHelp; p.appendChild(d); }
+    }
+  }
+  // エラーが出た直後のお知らせ（トースト）に「報告する」を付ける
+  function toastHook(node) {
+    if (PUBLIC || !ERR.last || Date.now() - ERR.last > 2500) return;
+    if (!(node.classList && (node.classList.contains("toast") || node.id === "toast"))) return;
+    if (/取り消しました/.test(node.textContent) || node.querySelector(".ux-rep")) return;
+    var b = document.createElement("button"); b.className = "ux-rep"; b.type = "button"; b.textContent = "報告する"; b.style.cssText = "margin:0 0 0 10px;color:inherit;pointer-events:auto";
+    b.onclick = function (e) { e.stopPropagation(); report(); }; node.appendChild(b); node.style.pointerEvents = "auto";
+  }
+  var q = false;
+  function tick() {
+    q = false;
+    var app = document.getElementById("app"); if (!app) return;
+    shim(app);
+    a11y(document.body);
+    var mm = app.querySelector("main");
+    if (mm && !document.querySelector(".ux-skip")) { if (!mm.id) mm.id = "ux-main"; mm.setAttribute("tabindex", "-1"); var sk = document.createElement("a"); sk.className = "ux-skip"; sk.href = "#" + mm.id; sk.textContent = "本文へ移動"; sk.onclick = function (e) { e.preventDefault(); var t = document.querySelector("main"); if (t) t.focus(); }; document.body.insertBefore(sk, document.body.firstChild); }
+    addReportLink();
+    hookOpen(); goTab(); mentionHint();
+    var main = app.querySelector(".content main");
+    if (main && !PUBLIC) intro(main);
+    welcome();
+  }
+  function boot() {
+    tick(); shioriRecent();
+    new MutationObserver(function (ms) {
+      for (var i = 0; i < ms.length; i++) for (var j = 0; j < ms[i].addedNodes.length; j++) { var n = ms[i].addedNodes[j]; if (n.nodeType === 1) toastHook(n); }
+      if (!q) { q = true; requestAnimationFrame(tick); }
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+})();
+
+</script>
+</head>
+<body>
+<div id="app"><div class="center muted">読み込み中…</div></div>
+<script>
+// ===================== 設定 =====================
+const CLIENT_ID = "751643991085-c1pqpijii6r6lf5pmvkdvttu4s6r8ek5.apps.googleusercontent.com";
+const BASE = "https://jichi.ogitomo.com/";
+// 各アプリ（key は各アプリのログイン保存名と対応）
+const IIMG=a=>a.name==="MAIL"?"icon-mail-192.png":a.name==="KAGI"?"../kagi/icon-192.png":a.key?`../${a.key==="hanko"?"ringi":a.key}/icon-192.png`:"";
+const APPS = [
+  { key: "hanko", name: "HANKO", sub: "稟議承認システム", seal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.6" y="9.2" width="17" height="12" rx="1.2"/><path d="M5.4 15.2h5.2M5.4 18.2h3.6"/><rect x="12.7" y="1.4" width="5.6" height="5.4" rx="2.4" fill="currentColor" fill-opacity=".14"/><rect x="12" y="6.8" width="7" height="2.2" rx=".8" fill="currentColor"/><path d="M10.4 7.6 9 7M20.6 7.6 22 7"/><ellipse cx="15.5" cy="13.4" rx="2.4" ry="1.7" fill="currentColor" fill-opacity=".35" stroke="none"/></svg>', color: "#E8EDF8", path: "ringi/", store: "idt",
+    api: "https://script.google.com/macros/s/AKfycbyXCcTBZP_GIiD8mxNKBJIEVyTvVke02gAmV82b6vr5dke1s0ZIK0fHdbGXMeq1rY1H/exec",
+    text: "物品購入などの稟議を申請し、会計担当・委員長の承認を受けます。購入報告・精算・予算もここで。",
+    roles: { member: "一般", accountant: "会計担当", chair: "委員長" } },
+  { key: "tane", name: "TANE", sub: "企画書システム", seal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5h17"/><path d="M8.6 20.5a3.4 2.6 0 0 1 6.8 0" fill="currentColor" fill-opacity=".18"/><path d="M12 17.9V10.5"/><path d="M12 13.6c-.6-2.8-3-4.3-6-3.9.3 2.9 2.8 4.5 6 3.9z" fill="currentColor" fill-opacity=".14"/><path d="M12 11c.6-3.3 3.2-5.2 6.8-4.8-.4 3.4-3.2 5.3-6.8 4.8z" fill="currentColor" fill-opacity=".14"/></svg>', color: "#E6F0EA", path: "tane/", store: "idt_tane",
+    api: "https://script.google.com/macros/s/AKfycbx8Y6Bwb2jTqpKlqh_9tFgbb5leBSSIqK_JiONRQMmTyyLpS6Agsok1ZMbjVKJ4xdQmJA/exec",
+    text: "イベントの企画書を作成・提出し、委員長・副委員長の承認を受けます。学生部長あての書式でPDFにできます。",
+    roles: { member: "一般", vice: "副委員長", chair: "委員長" } },
+  { key: "utsusu", name: "UTSUSU", sub: "撮影許諾書システム", seal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="9" width="12" height="8.5" rx="1.5"/><path d="M14.5 10.6 21 8.2v10.6l-6.5-2.4"/><path d="M4.5 9V6.4h8.5V9"/><path d="M13 6.4h4"/><circle cx="9.6" cy="13.2" r="2.1"/><circle cx="5.4" cy="11.6" r=".9" fill="currentColor" stroke="none"/><path d="M5.5 17.5v2.5M11.5 17.5v2.5"/></svg>', color: "#F0E8F2", path: "utsusu/", store: "idt_utsusu",
+    api: "https://script.google.com/macros/s/AKfycbwG89klkjYo-sPfCH3xx2t6cVIwWKDXmYn3_jkTm0Mr64zVQidRX_Vtf3xYzYeb3wv_/exec",
+    text: "撮影ごとにQRコードを発行し、映り込む一般の方にスマホで撮影許諾書へ署名してもらいます。",
+    roles: { member: "メンバー", admin: "管理者" } },
+  { key: "fumi", name: "FUMI", sub: "文書発行システム", seal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.8h8.2L17 6.6v5.2"/><path d="M13.2 2.8v3.8H17"/><path d="M5 2.8v18.4h7"/><path d="M7.6 9.5h6.4M7.6 12.5h5.5M7.6 15.5h3.5"/><path d="M20.3 11.9a1.6 1.6 0 0 1 2.2 2.2l-7.1 7.1-3 .8.8-3z" fill="currentColor" fill-opacity=".14"/><path d="M18.9 13.3l2.2 2.2"/></svg>', color: "#F1ECE3", path: "fumi/", store: "idt_fumi",
+    api: "https://script.google.com/macros/s/AKfycbx8ZctAC7vjFkCwC1vk8qqbdhDdU2whGaApVKE3_PJ4Y2WD4OXPvPcQkrCdiblnzUZX/exec",
+    text: "依頼文・案内文などの自治会の公式文書を作成し、文書番号を発番して文書台帳で管理します。",
+    roles: { member: "メンバー", admin: "管理者" } },
+];
+// SHIRASE は軽い "unread" で未読だけ取る
+APPS.push({ key: "shirase", name: "SHIRASE", sub: "通知・ファイル共有", seal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 13.4c3.3-.6 6.3-2.1 9.4-2l2.9-2.3c.9-.7 2.3-.5 2.9.5l1.8.4-1.7 1c0 2.9-2 5.1-5.1 5.6-3.4.6-6.8-.7-10.2-3.2z" fill="currentColor" fill-opacity=".14"/><path d="M8.8 11.9C8.2 8.6 9.9 5.3 13.4 3.6c.8 3.3-.3 6.1-2.4 8"/><path d="M3.2 13.4 1.5 11.6l.3 3.6"/><circle cx="16.9" cy="9.7" r=".6" fill="currentColor" stroke="none"/><rect x="9.4" y="17.2" width="6" height="4.3" rx=".6"/><path d="m9.6 17.5 2.8 2.1 2.8-2.1"/><path d="M12.4 15.9v1.3"/></svg>', color: "#E5EFF4", path: "shirase/", store: "idt_shirase", action: "unread",
+  api: "https://script.google.com/macros/s/AKfycbx9FrmK-n5D2CJDqUVmUg1Lrrye_h2iMiUwgmRF92Xzjp08z9lTTGVUSv-my2DKjQwVHw/exec",
+  text: "個人あて・全員あての通知を送ります。委員長・副委員長以外の通知は承認後に届きます。添付ファイルはあて先の人だけが開けます。",
+  roles: { member: "メンバー", vice: "副委員長", chair: "委員長" } });
+APPS.push({ key: "tsudoi", name: "TSUDOI", sub: "出欠・日程調整", seal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="6" r="2"/><path d="M5 9v6M12 8v6.5M19 9v6"/><path d="M5 15l-1.6 5.5M5 15l1.6 5.5M12 14.5l-1.6 6M12 14.5l1.6 6M19 15l-1.6 5.5M19 15l1.6 5.5"/><path d="M2 12.6 5 10.2l3.5 2.8L12 9.6l3.5 3.4L19 10.2l3 2.4"/><circle cx="8.5" cy="13" r=".9" fill="currentColor" stroke="none"/><circle cx="15.5" cy="13" r=".9" fill="currentColor" stroke="none"/></svg>', color: "#E8EBF4", path: "tsudoi/", store: "idt_tsudoi", action: "todo",
+  api: "https://script.google.com/macros/s/AKfycbyJmcDJsVSAmawg8jcROg7pr80RbTajdfgXEZKy3R868W1tzmoK0CxYVkPoQSNRJA/exec",
+  text: "候補日を出して○△×で日程を決めたり、決まった予定の出欠をとったりします。決まった日はGoogleカレンダーに入れられます。",
+  roles: { member: "メンバー", admin: "管理者" } });
+APPS.push({ key: "tsunagu", name: "TSUNAGU", sub: "連携先・協賛の管理", seal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.6 16.8c1.6-5.6 7.2-9.3 13-8.6 2 .2 3.5 1.1 4.6 2.5l2.2.5-1.9 1.1c-.6 1.5-2.2 2.2-3.8 1.9-3.4-.5-6.6.4-9.1 2.6l.7 3.4-2.5-2-2.8 1.2z" fill="currentColor" fill-opacity=".14"/><path d="M11.3 8.6c.5-2 2-3.5 4.1-3.9-.4 1.3-.4 2.4 0 3.6"/><path d="M12.6 14.2l-1.3 2.5"/><circle cx="18.1" cy="10.4" r=".6" fill="currentColor" stroke="none"/><path d="M5 21.2c1.2-.6 2.4-.6 3.6 0s2.4.6 3.6 0 2.4-.6 3.6 0"/></svg>', color: "#E6F1EE", path: "tsunagu/", store: "idt_tsunagu", action: "todo",
+  api: "https://script.google.com/macros/s/AKfycbzSc8Qln44g5GbKp2ceUdaDIMOLR_e1po7XcfHFDy-AuieXh540TWlaIuORtHLyuNZMVg/exec",
+  text: "協賛企業・学内の部署・他大学や外部団体・OB/OG の連絡先と、やり取りの記録・次の対応・協賛の進み具合をまとめて管理します。",
+  roles: { member: "メンバー", admin: "管理者" } });
+APPS.push({ key: "shiori", name: "SHIORI", sub: "引き継ぎ資料", seal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8h10v13.2l-5-3.6-5 3.6z" fill="currentColor" fill-opacity=".14"/><circle cx="12" cy="11" r="1.1"/><path d="M12 9.9C12 6.4 10 4.3 7.4 3.8"/><circle cx="6.6" cy="3.6" r="1" fill="currentColor"/><path d="M6.4 4.6 5.6 7.4M6.9 4.6l.1 2.9"/></svg>', color: "#EEEBF6", path: "shiori/", store: "idt_shiori", action: "todo",
+  api: "https://script.google.com/macros/s/AKfycbw9mMdqEzKSl5fdFXpV5RnSRHfaC2Bmz7xuS6zHYS3X87eo7C9iOlEaeHu3dPemttlOBA/exec",
+  text: "行事の進め方・業務の手順・役職の仕事を、メンバー全員で書いて次の代に残します。何月にやるかを付けると、その月にやることが分かります。",
+  roles: { member: "メンバー", admin: "管理者" } });
+// SOROBAN は登録された人（会計・副委員長・委員長）にだけ表示する
+APPS.push({ key: "soroban", name: "SOROBAN", sub: "会計", seal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="1.6"/><path d="M2.5 9.2h19"/><path d="M7 4v16M12 4v16M17 4v16"/><g fill="currentColor" stroke="none"><rect x="5.1" y="5.4" width="3.8" height="2" rx="1"/><rect x="10.1" y="6.9" width="3.8" height="2" rx="1"/><rect x="15.1" y="5.4" width="3.8" height="2" rx="1"/><rect x="5.1" y="9.9" width="3.8" height="2" rx="1"/><rect x="5.1" y="12.2" width="3.8" height="2" rx="1"/><rect x="5.1" y="17.3" width="3.8" height="2" rx="1"/><rect x="10.1" y="9.9" width="3.8" height="2" rx="1"/><rect x="10.1" y="15" width="3.8" height="2" rx="1"/><rect x="10.1" y="17.3" width="3.8" height="2" rx="1"/><rect x="15.1" y="12.7" width="3.8" height="2" rx="1"/><rect x="15.1" y="15" width="3.8" height="2" rx="1"/><rect x="15.1" y="17.3" width="3.8" height="2" rx="1"/></g></svg>', color: "#F5EEDF", path: "soroban/", store: "idt_soroban", action: "todo", private: true,
+  api: "https://script.google.com/macros/s/AKfycbxYiFaOM2rp7G_t-lq0GtFkExvEmBkfGIS1cwqGmo8Y9MSPXl5M7r_daYMIuvVSV4wEQA/exec",
+  text: "出納帳・口座の残高・予算と実績・企画ごとの収支・決算書。HANKO で精算済みになった稟議は自動で支出に入ります。",
+  roles: { accountant: "会計", vice: "副委員長", chair: "委員長" } });
+const KAGI = { name: "KAGI", sub: "権限管理", seal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="12" r="4.5" fill="currentColor" fill-opacity=".14"/><circle cx="7.5" cy="12" r="1.5"/><path d="M12 12h9.5"/><path d="M17.5 12v3.2M20.5 12v2.4"/></svg>', color: "#E3E9EE", path: "kagi/", store: "idt_kagi", text: "各アプリのメンバーと役職を、まとめて追加・変更・削除します。" };
+// 外部サービス（ログインした全員に表示・別タブで開く）
+const LINKS = [
+  { name: "MAIL", sub: "自治会Webメール", seal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13.5" rx="1.8" fill="currentColor" fill-opacity=".1"/><path d="m3.2 6.6 8.8 7 8.8-7"/><path d="m3.3 18.2 6.6-6.2M20.7 18.2l-6.6-6.2"/></svg>', color: "#FBEDEC", url: "https://webmail1031.onamae.ne.jp/",
+    text: "自治会のメールを読み書きします（お名前.com のWebメール）。メールアドレスとパスワードでログインします。" },
+];
+// ================================================
+
+const $app = document.getElementById("app");
+const S = { token: null, me: null, data: {}, err: {} };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// onclick="…('値')" の中に入れる文字列用（HTMLとして戻されたあとにJSの文字列を抜け出さないよう、先に \ と ' をエスケープする）
+const jq = s => esc(String(s ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'"));
+function jwt(t) { try { return JSON.parse(decodeURIComponent(escape(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))))); } catch { return null; } }
+
+async function call(app, action) {
+  const res = await fetch(app.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ idToken: S.token, session: localStorage.getItem("jichi_session"), action: action || app.action || "list", payload: {} }) });
+  const j = await res.json();
+  if (j.session) localStorage.setItem("jichi_session", j.session);
+  if (!j.ok) throw new Error(j.error);
+  return j.data;
+}
+
+// ---------- ログイン（許可されたアカウントのみ） ----------
+function waitGis() { return new Promise(r => { const t = setInterval(() => { if (window.google?.accounts?.id) { clearInterval(t); r(); } }, 50); }); }
+async function boot() {
+  // ログイン済みなら Google の部品を待たずに、すぐ画面を出す
+  window.__gis = waitGis().then(() => { google.accounts.id.initialize({ client_id: CLIENT_ID, callback: r => onToken(r.credential), auto_select: true }); window.__gisOk = true; });
+  if (localStorage.getItem("jichi_session")) return onToken(null);
+  const saved = sessionStorage.getItem("idt_tobira"), p = saved && jwt(saved);
+  if (p && p.exp * 1000 > Date.now() + 60000) return onToken(saved);
+  renderLogin();
+}
+const sessInfo = () => { try { const b = localStorage.getItem("jichi_session").split(".")[0]; return JSON.parse(decodeURIComponent(escape(atob(b.replace(/-/g, "+").replace(/_/g, "/"))))); } catch { return null; } };
+async function onToken(t) {
+  S.token = t; S.me = jwt(t) || {};
+  const si = sessInfo();
+  if (!t && si) S.me = { email: si.e, name: si.n };
+  // 前回の内容があればすぐ表示。なければ先に画面だけ出して、各アプリの件数はあとから入れる
+  S.loading = true; S.err = {};
+  try { const c = JSON.parse(localStorage.getItem("cache_tobira") || "null"); if (c && c.email === S.me.email) S.data = c.data; } catch (e) {}
+  if (S.me.email) { render(); roomStart(); } else $app.innerHTML = `<div class="center muted">確認しています…</div>`;
+  const fresh = {};
+  await Promise.all(APPS.map(a => call(a).then(d => { fresh[a.key] = d; S.data[a.key] = d; delete S.err[a.key]; if (S.me.email) render(); })
+    .catch(e => { delete S.data[a.key]; S.err[a.key] = e.message; })));
+  S.loading = false; S.data = fresh;
+  if (APPS.some(a => (S.err[a.key] || "").startsWith("AUTH"))) { sessionStorage.removeItem("idt_tobira"); localStorage.removeItem("jichi_session"); return renderLogin("ログインの有効期限が切れました。もう一度ログインしてください。"); }
+  // どのアプリからも読めなかったとき：全部「未登録」なら登録のお願い、それ以外（通信エラー・サーバーの不調）は、つながらない旨を出す
+  if (!APPS.some(a => S.data[a.key])) return APPS.every(a => S.err[a.key] === "NOT_MEMBER") ? renderDenied() : renderOffline();
+  { const m = APPS.map(a => S.data[a.key]?.me).find(Boolean); S.me = { email: m.email, name: m.name }; }
+  try { localStorage.setItem("cache_tobira", JSON.stringify({ email: S.me.email, at: Date.now(), data: S.data })); } catch (e) {}
+  // 同じタブで各アプリを開いたとき、ログインし直さなくて済むように共有する
+  if (t) ["idt_tobira", ...APPS.map(a => a.store), KAGI.store].forEach(k => sessionStorage.setItem(k, t));
+  render();
+  roomStart();
+  prefetch(fresh);
+}
+/** 各アプリの画面データを先に読んでおく（アプリを開いたとき、すぐ表示できるように） */
+function prefetch(fresh) {
+  const save = (key, d) => { try { localStorage.setItem("cache_" + key, JSON.stringify({ email: d.me.email, at: Date.now(), j: { ok: true, data: d } })); } catch (e) {} };
+  const age = key => { try { return Date.now() - (JSON.parse(localStorage.getItem("cache_" + key) || "null")?.at || 0); } catch (e) { return Infinity; } };
+  APPS.forEach(a => {
+    const d = fresh[a.key]; if (!d || !d.me) return;           // 使っていないアプリは読まない
+    if (!a.action) return save(a.key, d);                       // ポータル用に読んだものがそのまま使える
+    if (age(a.key) < 120000) return;                            // 2分以内に読んだものがあれば十分
+    call(a, "list").then(x => { if (x && x.me) { save(a.key, x); if (S.q) xsearch(S.q); } }).catch(() => {});
+  });
+}
+function logout() {
+  // この端末への通知も止める（共用のパソコンで、ログアウトしたあとにその人あての通知が出ないように）
+  const sess = localStorage.getItem("jichi_session");
+  if (pushOK()) navigator.serviceWorker.getRegistration().then(reg => reg && reg.pushManager.getSubscription()).then(sub => {
+    if (!sub) return;
+    const endpoint = sub.endpoint;
+    return sub.unsubscribe().then(() => fetch(PUSH_API + "/push/unsubscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ session: sess, endpoint }) }));
+  }).catch(() => {});
+  N.on = false;
+  // 自治会室の更新も止める（次にログインした人の画面に前の人の状態が残らないように）
+  clearTimeout(ROOM.t); ROOM.started = false; ROOM.st = null;
+  localStorage.removeItem("jichi_session");
+  Object.keys(localStorage).filter(k => /^(cache_|draft_)/.test(k)).forEach(k => localStorage.removeItem(k));
+  ["idt_tobira", ...APPS.map(a => a.store), KAGI.store].forEach(k => sessionStorage.removeItem(k));
+  S.token = null; S.data = {}; S.me = null; window.google?.accounts?.id?.disableAutoSelect(); renderLogin();
+}
+function renderLogin(msg) {
+  if (!window.__gisOk) { const a = arguments; $app.innerHTML = `<div class="center muted">読み込み中…</div>`; return (window.__gis || waitGis()).then(() => { window.__gisOk = true; renderLogin.apply(null, a); }); }
+  $app.innerHTML = `<div class="center"><div class="login"><div class="seal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 20.5V3.5h11v17"/><path d="M3 20.5h18"/><path d="M6.5 3.5l7 2v16.2l-7-1.2z" fill="currentColor" fill-opacity=".14"/><circle cx="11.6" cy="13" r=".9" fill="currentColor" stroke="none"/></svg></div><h2 class="brandname">TOBIRA</h2><div class="tag">学生自治会ポータル</div>
+    <p>${msg ? esc(msg) : "登録されたGoogleアカウントでログインしてください"}</p><div id="gbtn"></div></div></div>`;
+  google.accounts.id.renderButton(document.getElementById("gbtn"), { theme: "outline", size: "large", text: "signin_with", locale: "ja" });
+  google.accounts.id.prompt();
+}
+function renderDenied() {
+  const email = S.me?.email;
+  S.token = null; sessionStorage.removeItem("idt_tobira");
+  $app.innerHTML = `<div class="center"><div class="login"><div class="seal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 20.5V3.5h11v17"/><path d="M3 20.5h18"/><path d="M6.5 3.5l7 2v16.2l-7-1.2z" fill="currentColor" fill-opacity=".14"/><circle cx="11.6" cy="13" r=".9" fill="currentColor" stroke="none"/></svg></div><h2>まだ登録されていません</h2>
+    <p>${esc(email)} は自治会のアプリに登録されていません。管理者に登録を依頼してください。</p><button class="btn" onclick="App.logout()">別のアカウントでログイン</button></div></div>`;
+}
+
+function renderOffline() {
+  const why = [...new Set(APPS.map(a => S.err[a.key]).filter(e => e && e !== "NOT_MEMBER"))].slice(0, 2).join(" / ");
+  $app.innerHTML = `<div class="center"><div class="login"><div class="seal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 20.5V3.5h11v17"/><path d="M3 20.5h18"/><path d="M6.5 3.5l7 2v16.2l-7-1.2z" fill="currentColor" fill-opacity=".14"/><circle cx="11.6" cy="13" r=".9" fill="currentColor" stroke="none"/></svg></div><h2>サーバーにつながりませんでした</h2>
+    <p>通信の状態を確認して、もう一度読み込んでください。しばらくしても直らないときは、管理者に知らせてください。</p>${why ? `<p class="muted" style="font-size:12px">${esc(why)}</p>` : ""}<button class="btn primary" onclick="location.reload()">もう一度読み込む</button> <button class="btn" onclick="App.logout()">別のアカウントでログイン</button></div></div>`;
+}
+
+// ---------- 自分の対応待ち ----------
+function todos(key) {
+  const d = S.data[key]; if (!d) return [];
+  const me = d.me, out = [];
+  if (key === "hanko") {
+    const R = d.requests || [], appr = ["accountant", "chair"].includes(me.role);
+    const n1 = appr ? R.filter(r => r.status === "pending" && !r.approvals?.[me.role]).length : 0;
+    const n2 = me.role === "accountant" ? R.filter(r => r.status === "purchased").length : 0;
+    const n3 = R.filter(r => r.applicantEmail === me.email && r.status === "returned").length;
+    const n4 = R.filter(r => r.applicantEmail === me.email && r.status === "approved").length;
+    if (n1) out.push(`承認待ち ${n1}`); if (n2) out.push(`精算待ち ${n2}`); if (n3) out.push(`差戻し ${n3}`); if (n4) out.push(`購入報告待ち ${n4}`);
+  } else if (key === "tane") {
+    const P = d.proposals || [], appr = ["chair", "vice"].includes(me.role);
+    const n1 = appr ? P.filter(r => r.status === "pending" && !r.approvals?.[me.role]).length : 0;
+    const n2 = P.filter(r => r.applicantEmail === me.email && r.status === "returned").length;
+    const n3 = P.filter(r => r.applicantEmail === me.email && r.status === "draft").length;
+    if (n1) out.push(`承認待ち ${n1}`); if (n2) out.push(`差戻し ${n2}`); if (n3) out.push(`下書き ${n3}`);
+  } else if (key === "shirase") {
+    if (d.pending) out.push(`承認待ち ${d.pending}`);
+    if (d.count) out.push(`未読 ${d.count}`);
+  } else if (key === "tsudoi") {
+    if (d.count) out.push(`未回答 ${d.count}`);
+  } else if (key === "tsunagu") {
+    if (d.count) out.push(`今日までの対応 ${d.count}`);
+  } else if (key === "shiori") {
+    if (d.count) out.push(`今月やること ${d.count}`);
+  } else if (key === "soroban") {
+    if (d.count) out.push(`入金待ちの協賛 ${d.count}`);
+  } else if (key === "fumi") {
+    const n = (d.docs || []).filter(x => x.status === "draft" && x.createdBy === me.email).length;
+    if (n) out.push(`下書き ${n}`);
+  } else if (key === "utsusu") {
+    const n = (d.shoots || []).filter(s => s.open).length;
+    if (n) out.push(`受付中の撮影 ${n}`);
+  }
+  return out;
+}
+
+// ---------- あなたがやること（各アプリの対応待ちを1つの一覧に） ----------
+function taskItems() {
+  // n は件数（「ほか ○件」のように1行で複数件を表すときに使う）。rank 1〜3 が対応待ち、4 は下書き・今月の仕事
+  const out = [], add = (app, kind, title, url, due, rank, n) => out.push({ app, kind, title, url, due: due || "", rank, n: n || 1 });
+  const h = S.data.hanko;
+  if (h) {
+    const me = h.me, R = h.requests || [], appr = ["accountant", "chair"].includes(me.role);
+    R.forEach(r => {
+      const u = "ringi/?open=" + encodeURIComponent(r.id);
+      if (appr && r.status === "pending" && !r.approvals?.[me.role]) add("HANKO", "承認する", r.title, u, "", 1);
+      if (me.role === "accountant" && r.status === "purchased") add("HANKO", "精算する", r.title, u, "", 2);
+      if (r.applicantEmail === me.email && r.status === "returned") add("HANKO", "差戻しを直す", r.title, u, "", 1);
+      if (r.applicantEmail === me.email && r.status === "approved") add("HANKO", "購入を報告する", r.title, u, "", 3);
+    });
+  }
+  const t = S.data.tane;
+  if (t) {
+    const me = t.me, appr = ["chair", "vice"].includes(me.role);
+    (t.proposals || []).forEach(r => {
+      const u = "tane/?open=" + encodeURIComponent(r.id);
+      if (appr && r.status === "pending" && !r.approvals?.[me.role]) add("TANE", "承認する", r.title, u, r.eventDate, 1);
+      if (r.applicantEmail === me.email && r.status === "returned") add("TANE", "差戻しを直す", r.title, u, r.eventDate, 1);
+    });
+  }
+  const sh = S.data.shirase;
+  if (sh && sh.pending) add("SHIRASE", "通知を承認する", `承認待ちの通知 ${sh.pending}件`, "shirase/", "", 1, sh.pending);
+  const ts = S.data.tsudoi;
+  if (ts) (ts.titles || []).forEach(e => add("TSUDOI", "出欠・日程に答える", e.title, "tsudoi/?e=" + encodeURIComponent(e.id), e.deadline, 2));
+  if (ts && ts.count > (ts.titles || []).length) add("TSUDOI", "出欠・日程に答える", `ほか ${ts.count - ts.titles.length}件`, "tsudoi/", "", 2, ts.count - ts.titles.length);
+  const tn = S.data.tsunagu;
+  if (tn) (tn.titles || []).forEach(x => add("TSUNAGU", "対応する", x.title, "tsunagu/?tab=tasks", x.due, 2));
+  if (tn && tn.count > (tn.titles || []).length) add("TSUNAGU", "対応する", `ほか ${tn.count - tn.titles.length}件`, "tsunagu/?tab=tasks", "", 2, tn.count - tn.titles.length);
+  const so = S.data.soroban;
+  if (so && so.count) add("SOROBAN", "入金を確認する", `入金待ちの協賛 ${so.count}件`, "soroban/", "", 3, so.count);
+  const si = S.data.shiori;
+  if (si && si.count) add("SHIORI", "今月の仕事", `今月のチェックリストで未完了 ${si.count}件`, "shiori/", "", 4, si.count);
+  const f = S.data.fumi;
+  if (f) (f.docs || []).filter(x => x.status === "draft" && x.createdBy === f.me.email).forEach(x => add("FUMI", "下書きを仕上げる", x.title || x.subject || "（無題の文書）", "fumi/?open=" + encodeURIComponent(x.id), "", 4));
+  if (h) (h.requests || []).filter(r => r.applicantEmail === h.me.email && r.status === "draft").forEach(r => add("HANKO", "下書きを仕上げる", r.title, "ringi/?open=" + encodeURIComponent(r.id), "", 4));
+  if (t) (t.proposals || []).filter(r => r.applicantEmail === t.me.email && r.status === "draft").forEach(r => add("TANE", "下書きを仕上げる", r.title, "tane/?open=" + encodeURIComponent(r.id), r.eventDate, 4));
+  return out.sort((a, b) => a.rank - b.rank || (a.due || "9").localeCompare(b.due || "9"));
+}
+/** 「あなたがやること」を種類ごとの件数にまとめたボタン（押すと一覧へ） */
+function sumChips() {
+  const items = taskItems(); if (!items.length) return "";
+  const c = {}; items.forEach(x => { const k = x.kind; c[k] = (c[k] || 0) + x.n; });
+  const order = Object.keys(c).sort((a, b) => items.find(x => x.kind === a).rank - items.find(x => x.kind === b).rank);
+  return `<div class="sumc">${order.map(k => `<a href="#tasks" class="${items.find(x => x.kind === k).rank === 1 ? "now" : ""}" onclick="event.preventDefault();document.getElementById('tasks')?.scrollIntoView({behavior:'smooth',block:'start'})">${esc(k)}<b>${c[k]}</b></a>`).join("")}</div>`;
+}
+const countOf = (items, f) => items.filter(f).reduce((s, x) => s + x.n, 0);
+function taskPanel(items) {
+  if (!items.length) return "";
+  const act = countOf(items, x => x.rank <= 3), rest = countOf(items, x => x.rank > 3);
+  const show = S.allTasks ? items : items.slice(0, 8);
+  const d = v => { const m = String(v || "").match(/(\d{4})-(\d{2})-(\d{2})/); return m ? `${Number(m[2])}/${Number(m[3])}` : ""; };
+  const left = v => { const m = String(v || "").match(/(\d{4})-(\d{2})-(\d{2})/); if (!m) return null; const t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((new Date(+m[1], m[2] - 1, +m[3]) - t) / 864e5); };
+  const dueTag = v => { const n = left(v); if (n === null) return ""; return n < 0 ? `<span class="tdl over">期限切れ</span>` : n === 0 ? `<span class="tdl over">今日まで</span>` : n <= 3 ? `<span class="tdl soon">あと${n}日</span>` : `<span class="muted tdue">${d(v)}</span>`; };
+  return `<div class="card tasks" id="tasks" style="margin-bottom:16px"><div class="toolbar" style="margin-bottom:6px"><h2 style="margin:0">あなたがやること（${act ? `対応待ち ${act}件` : ""}${act && rest ? "・" : ""}${rest ? `下書きなど ${rest}件` : ""}）</h2></div>
+    ${show.map(x => `<a class="trow" href="${BASE}${esc(x.url)}"><span class="tapp">${esc(x.app)}</span><span class="tkind ${x.rank === 1 ? "now" : ""}">${esc(x.kind)}</span><b>${esc(x.title || "（無題）")}</b>${dueTag(x.due)}</a>`).join("")}
+    ${items.length > show.length ? `<button class="btn sm" style="margin-top:8px" onclick="App.moreTasks()">すべて表示（ほか ${items.length - show.length}件）</button>` : ""}</div>`;
+}
+/** お気に入り（各アプリの ☆ で登録）と、最近見たもの（開いた申請・企画書・ページなど） */
+const lsj = k => { try { return JSON.parse(localStorage.getItem(k) || "[]") || []; } catch (e) { return []; } };
+function quickPanel() {
+  const fav = lsj("ux_fav"), rec = lsj("ux_recent").slice(0, 6);
+  const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 60 ? `${Math.max(m, 1)}分前` : m < 1440 ? `${Math.round(m / 60)}時間前` : `${Math.round(m / 1440)}日前`; };
+  const icon = k => { const a = APPS.find(x => (x.key === "hanko" ? "ringi" : x.key) === k); return a ? `<span class="seal app-ic qic" style="--img:url(${IIMG(a)})">${a.seal}</span>` : ""; };
+  return `<div class="quick">
+    <div class="card"><div class="toolbar" style="margin-bottom:6px"><h2 style="margin:0">お気に入り</h2>${fav.length ? `<button class="btn sm" onclick="App.favEdit()">${S.favEdit ? "終わる" : "並べ替え・削除"}</button>` : ""}</div>
+      ${fav.length ? `<div class="favs">${fav.map((f, i) => `<span class="fav">${S.favEdit ? `<button class="fx" onclick="App.favMove(${i},-1)" aria-label="前へ" ${i ? "" : "disabled"}>←</button>` : ""}<a href="${BASE}${esc(f.url.replace(/^\//, "").replace(/^tomoya-univ\.github\.io\//, ""))}">${icon(f.key)}<span>${esc(f.label)}</span></a>${S.favEdit ? `<button class="fx" onclick="App.favMove(${i},1)" aria-label="後ろへ" ${i < fav.length - 1 ? "" : "disabled"}>→</button><button class="fx" onclick="App.favDel(${i})" aria-label="${esc(f.label)} を外す">×</button>` : ""}</span>`).join("")}</div>`
+        : `<p class="muted" style="margin:4px 0 0;font-size:13px">各アプリの画面右上にある「☆ お気に入り」を押すと、よく使う画面がここに並びます。</p>`}</div>
+    <div class="card"><h2 style="margin:0 0 6px">最近見たもの</h2>
+      ${rec.length ? rec.map(r => `<a class="trow" href="${BASE}${esc(r.url.replace(/^\//, "").replace(/^tomoya-univ\.github\.io\//, ""))}">${icon(r.key)}<b>${esc(r.title)}</b><span class="muted tdue">${esc(r.app)}・${ago(r.at)}</span></a>`).join("")
+        : `<p class="muted" style="margin:4px 0 0;font-size:13px">申請・企画書・文書・ページなどを開くと、ここに最近のものが並びます（この端末だけに保存）。</p>`}</div></div>`;
+}
+function noticePanel() {
+  const d = S.data.shirase; if (!d || !d.count) return "";
+  const w = ms => new Date(ms).toLocaleDateString("ja-JP", { month: "numeric", day: "numeric" });
+  return `<div class="card" style="margin-bottom:16px;position:relative"><div class="toolbar" style="margin-bottom:6px"><h2 style="margin:0">新しいお知らせ（未読 ${d.count}件）</h2><a class="btn sm" href="${BASE}shirase/">すべて見る</a></div>
+    ${d.latest.map(n => `<a href="${BASE}shirase/?n=${encodeURIComponent(n.id)}" style="display:flex;justify-content:space-between;gap:12px;padding:10px 4px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none">
+      <span>${n.important ? `<span class="pill" style="margin-right:6px">重要</span>` : ""}<b style="font-weight:600">${esc(n.title)}</b>${n.files ? `<span class="muted" style="font-size:12px">　添付${n.files}</span>` : ""}<span class="muted" style="font-size:12.5px">　${esc(n.fromName)}</span></span>
+      <span class="muted" style="font-size:12px;white-space:nowrap">${w(n.createdAt)}</span></a>`).join("")}</div>`;
+}
+function render() {
+  const xf = document.activeElement && document.activeElement.id === "xq";
+  const name = S.me.name || S.me.email;
+  const h = new Date().getHours(), greet = h < 11 ? "おはようございます" : h < 18 ? "こんにちは" : "おつかれさまです";
+  const isAdmin = APPS.some(a => { const m = S.data[a.key]?.me; return m && (m.isAdmin || m.role === "admin"); });
+  // 上の「対応を待っているもの」と下の「あなたがやること」で同じ数え方にする（未読のお知らせは別に数える）
+  const items = taskItems(), total = countOf(items, x => x.rank <= 3), unread = Number(S.data.shirase?.count) || 0;
+  setBadge(S.loading ? null : total + unread);
+  const card = (a, on, roleLabel, tags) => `<a class="appc ${on ? "" : "off"}" style="--c:${a.color}" href="${on ? (a.url || BASE + a.path) : "#"}" ${a.url ? `target="_blank" rel="noopener"` : ""} ${on ? "" : `aria-disabled="true" tabindex="-1"`}>
+      <div class="h"><span class="seal${IIMG(a) ? " app-ic" : ""}" style="--img:url(${IIMG(a)})">${a.seal}</span><div><div class="nm">${a.name}</div><div class="ds">${a.sub}</div></div></div>
+      <p class="tx">${a.text}</p>
+      <div class="ft"><span>${roleLabel}</span><span class="todo">${tags.map(t => `<span class="pill ${/^(受付中|下書き|今月)/.test(t) ? "q" : ""}">${esc(t)}</span>`).join("")}</span></div></a>`;
+  $app.innerHTML = `<div class="ptop"><div class="in">
+      <div class="row"><div class="brand"><span class="seal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 20.5V3.5h11v17"/><path d="M3 20.5h18"/><path d="M6.5 3.5l7 2v16.2l-7-1.2z" fill="currentColor" fill-opacity=".14"/><circle cx="11.6" cy="13" r=".9" fill="currentColor" stroke="none"/></svg></span><div><b>TOBIRA</b><small>学生自治会ポータル</small></div></div>
+      <div class="who">${esc(S.me.email)}<br><button onclick="App.logout()">ログアウト</button>　<button onclick="App.logoutAll()" title="スマホをなくしたときなどに">全端末からログアウト</button><br>${notifBtn()}</div></div>
+      ${installBar()}
+      <div class="hello"><h1>${greet}、${esc(name)}さん</h1><p>${total ? `あなたの対応を待っているものが ${total} 件あります。` : S.loading ? "各アプリの状況を確認しています…" : "いま対応が必要なものはありません。"}${S.loading && total ? "（確認中）" : ""}${unread ? `未読のお知らせが ${unread} 件あります。` : ""}</p>${sumChips()}</div>
+      <form class="xs" role="search" onsubmit="event.preventDefault()"><input id="xq" type="search" value="${esc(S.q || "")}" placeholder="すべてのアプリから探す（申請・企画書・文書・資料・連携先・予定…）" aria-label="すべてのアプリから探す" oninput="App.search(this.value)" autocomplete="off"></form></div></div>
+    <div class="pmain"><div id="xres"></div><div id="home">${roomPanel()}${taskPanel(items)}${quickPanel()}${noticePanel()}<div class="apps">
+      ${APPS.map(a => {
+        const d = S.data[a.key];
+        if (a.private && !d) return "";
+        if (!d && S.loading && !S.err[a.key]) return card(a, true, "確認中…", []);
+        if (!d) return card(a, false, S.err[a.key] === "NOT_MEMBER" ? "利用登録されていません" : "読み込めませんでした", []);
+        return card(a, true, `あなたの役職：${a.roles[d.me.role] || d.me.role}${d.me.isAdmin ? "・管理者" : ""}`, todos(a.key));
+      }).join("")}
+    </div>
+    <div class="sec-t">便利な機能</div>${toolsPanel()}
+    ${LINKS.length ? `<div class="sec-t">ほかのサービス</div><div class="apps">${LINKS.map(l => card(l, true, "別のタブで開きます ↗", [])).join("")}</div>` : ""}
+    ${isAdmin ? `<div class="sec-t">管理者メニュー</div><div class="apps">${card(KAGI, true, "管理者のみ", [])}</div>` : ""}
+    </div><p class="muted" style="font-size:12px;margin-top:28px">一度ログインすると、このブラウザでは30日間ログインしたままになり、すべての自治会アプリにそのまま入れます。共用のパソコンでは使い終わったら「ログアウト」してください。</p></div>`;
+  if (S.q) xsearch(S.q);
+  if (xf) { const q = document.getElementById("xq"); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }
+}
+
+// ---------- 自治会室（在室と鍵） ----------
+// 状態は通知用のサーバー（Cloudflare）に置く。入口に貼った QR（?room=in / ?room=out）を読むと、そのまま入室・退室になる
+const ROOM = { st: null, t: null, busy: false, log: false, act: new URLSearchParams(location.search).get("room") };
+function toast(m) { let t = document.getElementById("toast"); if (!t) { t = document.createElement("div"); t.id = "toast"; t.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1B1F24;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:400;max-width:90vw"; document.body.appendChild(t); } t.textContent = m; t.style.display = "block"; clearTimeout(t._t); t._t = setTimeout(() => t.style.display = "none", 3500); }
+function roomStart() { if (ROOM.started || !localStorage.getItem("jichi_session")) return; ROOM.started = true; roomLoad(); roomQrAction(); }
+const roomCall = (path, body) => pushCall("/room/" + path, body);
+const hm = ms => new Date(ms).toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" });
+const dhm = ms => { const d = new Date(ms), t = new Date(); return (d.toDateString() === t.toDateString() ? "" : `${d.getMonth() + 1}/${d.getDate()} `) + hm(ms); };
+async function roomLoad() {
+  clearTimeout(ROOM.t);
+  try { const r = await roomCall("state"); if (r.ok) { ROOM.st = r; roomPaint(); } } catch (e) {}
+  ROOM.t = setTimeout(roomLoad, document.hidden ? 120000 : 30000);
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && S.me && ROOM.st) roomLoad(); });
+async function roomSet(kind, on) {
+  if (ROOM.busy) return; ROOM.busy = true;
+  try {
+    const r = await roomCall(kind, kind === "in" ? { in: on } : { have: on });
+    if (!r.ok) throw new Error(r.error || "できませんでした");
+    ROOM.st = r;
+  } catch (e) { toast(e.message); } finally { ROOM.busy = false; roomPaint(); }
+}
+function roomPanel() { return `<div class="card room" id="room" style="margin-bottom:16px">${roomInner()}</div>`; }
+function roomInner() {
+  const R = ROOM.st;
+  if (!R) return `<div class="rhead"><h2>自治会室</h2></div><div class="muted" style="font-size:13px">読み込み中…</div>`;
+  const inMe = R.people.some(p => p.e === R.me), keyMe = !!(R.key && R.key.e === R.me);
+  const act = a => a === "in" ? "入室" : a === "out" ? "退室" : a === "key" ? "鍵を受け取り" : a === "keyback" ? "鍵を返却" : /^keyfrom:/.test(a) ? `${a.slice(8)}さんから鍵を受け取り` : a;
+  return `<div class="rhead"><h2>自治会室</h2><span class="rstate ${R.people.length ? "on" : ""}">${R.people.length ? `在室 ${R.people.length}人` : "だれもいません"}</span></div>
+    <div class="rgrid">
+      <div><div class="rlabel">いまいる人</div>${R.people.length ? `<div class="rpeople">${R.people.map(p => `<span class="rp ${p.e === R.me ? "me" : ""}">${esc(p.n)}<small>${dhm(p.at)}〜</small></span>`).join("")}</div>` : `<div class="muted" style="font-size:13px">在室している人はいません</div>`}</div>
+      <div><div class="rlabel">鍵</div><div class="rkey ${R.key ? "held" : ""}">${R.key ? `<b>${esc(R.key.n)}</b> さんが持っています<small>${dhm(R.key.at)}から</small>` : `だれも持っていません<small>保管場所にあります</small>`}</div></div>
+    </div>
+    <div class="rme">
+      <label class="sw"><input type="checkbox" role="switch" ${inMe ? "checked" : ""} onchange="App.roomSet('in',this.checked)"><span></span>在室</label>
+      <label class="sw"><input type="checkbox" role="switch" ${keyMe ? "checked" : ""} onchange="App.roomSet('key',this.checked)"><span></span>鍵を持っている</label>
+      <span class="rtools"><button class="btn sm" onclick="App.roomLog()">${ROOM.log ? "履歴を閉じる" : "履歴"}</button><button class="btn sm" onclick="App.roomQr()">入退室・鍵のQRを印刷</button></span>
+    </div>
+    ${R.key && !keyMe ? `<p class="muted" style="font-size:12px;margin:8px 0 0">鍵を受け取ったら「鍵を持っている」をオンにしてください。前に持っていた人には通知が届きます。</p>` : ""}
+    ${ROOM.log ? `<div class="rlog">${R.log.length ? R.log.map(l => `<div><span>${dhm(l.at)}</span><b>${esc(l.n)}</b>${esc(act(l.a))}</div>`).join("") : `<div class="muted">まだ記録はありません</div>`}</div>` : ""}`;
+}
+function roomPaint() { const el = document.getElementById("room"); if (el) el.innerHTML = roomInner(); }
+/** QR を読んで開いたとき：入室・退室して、結果を大きく出す */
+async function roomQrAction() {
+  const a = ROOM.act; if (!a) return; ROOM.act = null;
+  history.replaceState(null, "", location.pathname);
+  if (/^key(get|back)$/.test(a)) return roomQrKey(a === "keyget");
+  if (!/^(in|out)$/.test(a)) return;
+  const ov = document.createElement("div"); ov.className = "rov"; ov.innerHTML = `<div class="rbox"><div class="muted">${a === "in" ? "入室" : "退室"}を記録しています…</div></div>`;
+  document.body.appendChild(ov);
+  let r;
+  try { r = await roomCall("in", { in: a === "in" }); if (!r.ok) throw new Error(r.error); ROOM.st = r; roomPaint(); }
+  catch (e) { ov.querySelector(".rbox").innerHTML = `<h2>記録できませんでした</h2><p>${esc(e.message || "")}</p><button class="btn" onclick="this.closest('.rov').remove()">閉じる</button>`; return; }
+  const keyMe = !!(r.key && r.key.e === r.me), others = r.people.filter(p => p.e !== r.me);
+  ov.querySelector(".rbox").innerHTML = `<div class="rmark ${a}">${a === "in" ? "入室" : "退室"}</div>
+    <h2>${esc(S.me.name || S.me.email)} さん</h2><p class="muted">${hm(Date.now())} に${a === "in" ? "入室" : "退室"}しました</p>
+    <p>${a === "in" ? (others.length ? `ほかに ${others.map(p => esc(p.n)).join("、")} さんがいます。` : "いま自治会室にいるのはあなただけです。") : (others.length ? `まだ ${others.length}人が残っています。` : "自治会室にはだれもいなくなりました。")}</p>
+    ${keyMe ? `<p class="rwarn">${a === "out" ? (others.length ? "鍵を持ったままです。残る人に渡したか、保管場所に返したら押してください。" : "鍵を持ったままです。戸締まりをして、保管場所に返したら押してください。") : "あなたが鍵を持っています。"}</p>${a === "out" ? `<button class="btn primary" onclick="App.roomSet('key',false).then(()=>this.closest('.rov').remove())">鍵を返した</button>` : ""}`
+      : a === "in" && !r.key ? `<button class="btn" onclick="App.roomSet('key',true).then(()=>this.closest('.rov').remove())">鍵も受け取った</button>` : ""}
+    <button class="btn" onclick="this.closest('.rov').remove()">閉じる</button>`;
+}
+/** 鍵借り・鍵返しの QR を読んだとき */
+async function roomQrKey(get) {
+  const ov = document.createElement("div"); ov.className = "rov"; ov.innerHTML = `<div class="rbox"><div class="muted">記録しています…</div></div>`;
+  document.body.appendChild(ov);
+  const box = ov.querySelector(".rbox"), close = `<button class="btn" onclick="this.closest('.rov').remove()">閉じる</button>`;
+  let r;
+  try {
+    r = await roomCall("key", { have: get });
+    if (!r.ok) {
+      const st = await roomCall("state"); if (st.ok) { ROOM.st = st; roomPaint(); }
+      // 鍵借りが記録できなかったとき（返却のときとは別の案内を出す）
+      if (get) { box.innerHTML = `<div class="rmark key">鍵借り</div><h2>鍵の受け取りを記録できませんでした</h2>${r.error ? `<p>${esc(r.error)}</p>` : ""}${st.ok && st.key ? `<p>いま鍵を持っているのは ${esc(st.key.n)} さんです。</p>` : ""}<p class="muted" style="font-size:12.5px">少し待ってから、もう一度 QR を読み取ってください。</p>${close}`; return; }
+      const who = st.ok && st.key ? `いま鍵を持っているのは ${esc(st.key.n)} さんです。` : "いまはだれも鍵を持っていないことになっています。";
+      if (!(st.ok && st.key)) { box.innerHTML = `<div class="rmark key back">鍵返し</div><h2>鍵はすでに返却済みです</h2><p>いまはだれも鍵を持っていないことになっています。</p>${close}`; return; }
+      box.innerHTML = `<div class="rmark key">鍵</div><h2>返却を記録できませんでした</h2><p>${who}</p><p class="muted" style="font-size:12.5px">鍵を受け取ったときに「鍵借り」の QR を読んでいなかった可能性があります。</p>${st.ok && st.key ? `<button class="btn primary" onclick="App.roomSet('key',true).then(()=>App.roomSet('key',false)).then(()=>this.closest('.rov').remove())">自分が受け取って返したことにする</button>` : ""}${close}`;
+      return;
+    }
+    ROOM.st = r; roomPaint();
+  } catch (e) { box.innerHTML = `<h2>記録できませんでした</h2><p>${esc(e.message || "")}</p>${close}`; return; }
+  const inMe = r.people.some(p => p.e === r.me), last = r.log[0], from = last && /^keyfrom:/.test(last.a) && last.e === r.me ? last.a.slice(8) : "";
+  box.innerHTML = `<div class="rmark key ${get ? "" : "back"}">${get ? "鍵借り" : "鍵返し"}</div>
+    <h2>${esc(S.me.name || S.me.email)} さん</h2><p class="muted">${hm(Date.now())} に鍵を${get ? "借りました" : "返しました"}</p>
+    ${from ? `<p>${esc(from)} さんから受け取ったことになりました。${esc(from)} さんには通知が届きます。</p>` : ""}
+    ${get && !inMe ? `<button class="btn primary" onclick="App.roomSet('in',true).then(()=>this.closest('.rov').remove())">入室も記録する</button>` : ""}
+    ${!get && inMe ? `<button class="btn primary" onclick="App.roomSet('in',false).then(()=>this.closest('.rov').remove())">退室も記録する</button>` : ""}
+    ${close}`;
+}
+function roomQr() {
+  if (typeof qrcode !== "function") return toast("QR の部品を読み込めませんでした。少し待ってからもう一度押してください");
+  const svg = url => { const q = qrcode(0, "M"); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 8, margin: 2, scalable: true }); };
+  const base = location.origin + location.pathname;
+  const w = window.open("", "_blank"); if (!w) return toast("ポップアップを許可してください");
+  w.document.write(`<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>自治会室 入退室・鍵のQR</title><style>
+    @page{size:A4 landscape;margin:12mm}*{box-sizing:border-box}body{margin:0;font-family:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif;color:#1B1F24}
+    .bar{text-align:right;padding:8px}.bar button{font:inherit;padding:6px 16px;border:1px solid #1B1F24;background:#1B1F24;color:#fff;border-radius:6px;cursor:pointer}
+    .wrap{display:grid;grid-template-columns:1fr 1fr;gap:6mm 12mm;padding:2mm 6mm}
+    .c{border:2px solid #1B1F24;border-radius:5mm;padding:5mm;text-align:center;break-inside:avoid}
+    .c h1{font-size:24pt;margin:0 0 3mm;letter-spacing:.2em}.c.in h1{color:#1F7A4D}.c.out h1{color:#B3412F}
+    .c .q{width:56mm;height:56mm;margin:0 auto}.c.key h1{color:#1B1F24}.c .q svg{width:100%;height:100%}
+    .c p{font-size:11pt;margin:3mm 0 0}.foot{text-align:center;font-size:10pt;color:#555;margin-top:4mm}
+    @media print{.bar{display:none}}</style></head><body>
+    <div class="bar"><button onclick="print()">印刷する</button></div>
+    <div class="wrap"><div class="c out"><h1>退室</h1><div class="q">${svg(base + "?room=out")}</div><p>帰るときに読み取ってください</p></div>
+    <div class="c in"><h1>入室</h1><div class="q">${svg(base + "?room=in")}</div><p>来たときに読み取ってください</p></div>
+    <div class="c key"><h1>鍵返し</h1><div class="q">${svg(base + "?room=keyback")}</div><p>鍵を返すときに読み取ってください</p></div>
+    <div class="c key"><h1>鍵借り</h1><div class="q">${svg(base + "?room=keyget")}</div><p>鍵を借りるときに読み取ってください</p></div></div>
+    <p class="foot">スマホのカメラで読み取ると、自治会アプリ（TOBIRA）で入室・退室が記録されます。自治会アプリにログインしている必要があります。人から直接鍵を受け取ったときも「鍵借り」を読み取ってください。</p>
+    </body></html>`);
+  w.document.close();
+}
+
+// ---------- 年間活動報告（各アプリの記録から、年度の活動をまとめた報告書を作る） ----------
+const fyNow = () => { const d = new Date(); return d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1; };
+async function rpFetch(app, action, payload) {
+  try {
+    const r = await fetch(app.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ session: localStorage.getItem("jichi_session"), action, payload: payload || {} }) }).then(x => x.json());
+    return r.ok ? r.data : null;
+  } catch (e) { return null; }
+}
+function toolsPanel() {
+  const y = fyNow(), ys = [y, y - 1, y - 2, y - 3];
+  return `<div class="tools"><div class="tool"><b>年間活動報告</b><p>企画・稟議・会計・協賛・撮影・文書・行事の記録から、年度の活動をまとめた報告書（A4）を作ります。総会資料や引き継ぎに。</p>
+      <div class="inline"><select id="rp-y" aria-label="年度">${ys.map(v => `<option value="${v}">${v}年度</option>`).join("")}</select><button class="btn sm" onclick="App.report()">報告書を作る</button></div></div>
+    <div class="tool"><b>自治会カレンダー</b><p>承認された企画と、日程が決まった行事が自動で入る Google カレンダーです。自分のカレンダーに追加すると、スマホでも見られます。</p>
+      <div class="inline"><button class="btn sm" onclick="App.calAdd()">自分のカレンダーに追加</button></div></div></div>`;
+}
+async function calAdd() {
+  const w = window.open("about:blank", "_blank");
+  const d = await rpFetch(APPS.find(a => a.key === "tane"), "calInfo");
+  if (!d || d.error || !d.url) { if (w) w.close(); return alert("カレンダーの情報を読み込めませんでした。" + (d && d.error ? "\n" + d.error : "")); }
+  if (w) w.location.href = d.url; else location.href = d.url;
+}
+async function report() {
+  const y = Number(document.getElementById("rp-y").value), from = new Date(y, 3, 1).getTime(), to = new Date(y + 1, 3, 1).getTime();
+  const inFy = s => { if (!s) return false; const t = typeof s === "number" ? s : Date.parse(String(s).slice(0, 10) + "T00:00:00"); return t >= from && t < to; };
+  const w = window.open("", "_blank"); if (!w) return alert("ポップアップを許可してから、もう一度押してください");
+  w.document.write(`<meta charset="utf-8"><title>作成中…</title><p style="font:15px sans-serif;padding:40px">${y}年度の記録を各アプリから集めています…</p>`);
+  const A = k => APPS.find(a => a.key === k);
+  const get = async (k, olderKey, listKey) => {
+    const d = await rpFetch(A(k), "list"); if (!d) return null;
+    if (olderKey && (d[olderKey] || []).includes(y)) { const o = await rpFetch(A(k), "listYear", { year: y }); if (o && o[listKey]) d[listKey] = (d[listKey] || []).concat(o[listKey]); }
+    return d;
+  };
+  const [hk, tn, ut, ts, tg, fm, sb] = await Promise.all([get("hanko", "olderYears", "requests"), get("tane", "olderYears", "proposals"), get("utsusu"), get("tsudoi"), get("tsunagu"), get("fumi", "olderYears", "docs"), get("soroban")]);
+  const yen = n => "¥" + Math.round(Number(n) || 0).toLocaleString("ja-JP");
+  const dt = s => { if (!s) return ""; const d = new Date(typeof s === "number" ? s : String(s).slice(0, 10) + "T00:00:00"); return `${d.getMonth() + 1}月${d.getDate()}日`; };
+  const none = m => `<p class="none">${m}</p>`, noAccess = n => none(`${n}の記録を読めませんでした（利用登録がないか、見る権限がありません）。`);
+  const sec = [];
+  // 企画
+  if (tn) {
+    const ps = tn.proposals.filter(p => p.fiscalYear === y && p.status !== "draft"), ok = ps.filter(p => p.status === "approved").sort((a, b) => String(a.eventDate || "9").localeCompare(String(b.eventDate || "9")));
+    sec.push(`<h2>1. 企画</h2><p class="lead">提出された企画書 <b>${ps.length}件</b>（うち承認 <b>${ok.length}件</b>）</p>${ok.length ? `<table><tr><th>番号</th><th>企画名</th><th>実施日</th><th>場所</th><th class="n">予算</th></tr>${ok.map(p => `<tr><td>${esc(p.no)}</td><td>${esc(p.title)}</td><td>${esc(dt(p.eventDate))}</td><td>${esc(p.data && p.data.place || "")}</td><td class="n">${p.data && p.data.budgetTotal ? yen(p.data.budgetTotal) : "—"}</td></tr>`).join("")}</table>` : none("承認された企画はありません。")}`);
+  } else sec.push(`<h2>1. 企画</h2>${noAccess("TANE")}`);
+  // 行事
+  if (ts) {
+    const evs = (ts.events || []).map(e => ({ e, o: (e.fixed && e.options.find(o => o.id === e.fixed)) || (e.kind === "attend" ? e.options[0] : null) })).filter(x => x.o && inFy(x.o.date)).sort((a, b) => a.o.date.localeCompare(b.o.date));
+    sec.push(`<h2>2. 行事・会議</h2><p class="lead">日程が決まった行事・会議 <b>${evs.length}件</b></p>${evs.length ? `<table><tr><th>日付</th><th>名前</th><th>場所</th><th class="n">出席の回答</th></tr>${evs.map(({ e, o }) => `<tr><td>${esc(dt(o.date))}</td><td>${esc(e.title)}</td><td>${esc(e.place || "")}</td><td class="n">${Object.values(e.answers || {}).filter(a => a.a && a.a[o.id] === "o").length}人</td></tr>`).join("")}</table>` : none("ありません。")}`);
+  } else sec.push(`<h2>2. 行事・会議</h2>${noAccess("TSUDOI")}`);
+  // 稟議
+  if (hk) {
+    const rs = hk.requests.filter(r => r.fiscalYear === y), ok = rs.filter(r => ["approved", "purchased", "settled"].includes(r.status));
+    const amt = r => Number(r.actualAmount != null ? r.actualAmount : r.amount) || 0, cats = {};
+    ok.forEach(r => { cats[r.category] = (cats[r.category] || 0) + amt(r); });
+    sec.push(`<h2>3. 稟議（物品購入など）</h2><p class="lead">申請 <b>${rs.length}件</b>、承認 <b>${ok.length}件</b>、承認額の合計 <b>${yen(ok.reduce((t, r) => t + amt(r), 0))}</b>（精算済みは実額）</p>${Object.keys(cats).length ? `<table><tr><th>区分</th><th class="n">承認額</th></tr>${Object.entries(cats).sort((a, b) => b[1] - a[1]).map(([c, v]) => `<tr><td>${esc(c)}</td><td class="n">${yen(v)}</td></tr>`).join("")}</table>` : ""}`);
+  } else sec.push(`<h2>3. 稟議</h2>${noAccess("HANKO")}`);
+  // 会計
+  if (sb && sb.entries) {
+    const es = sb.entries.filter(e => Number(e.fy) === y && !e.void && e.type !== "transfer"), inc = {}, exp = {};
+    es.forEach(e => { const m = e.type === "income" ? inc : exp; m[e.category || "その他"] = (m[e.category || "その他"] || 0) + Number(e.amount || 0); });
+    const ti = Object.values(inc).reduce((a, b) => a + b, 0), te = Object.values(exp).reduce((a, b) => a + b, 0);
+    const tbl = (h, m) => `<table><tr><th>${h}</th><th class="n">金額</th></tr>${Object.entries(m).sort((a, b) => b[1] - a[1]).map(([c, v]) => `<tr><td>${esc(c)}</td><td class="n">${yen(v)}</td></tr>`).join("") || `<tr><td colspan="2">なし</td></tr>`}</table>`;
+    sec.push(`<h2>4. 会計</h2><p class="lead">収入 <b>${yen(ti)}</b>、支出 <b>${yen(te)}</b>、差引 <b>${yen(ti - te)}</b>（出納帳の記録 ${es.length}件・口座間の移動を除く）</p><div class="two">${tbl("収入の科目", inc)}${tbl("支出の科目", exp)}</div><p class="note">正式な決算は SOROBAN の決算書で確認してください。</p>`);
+  } else sec.push(`<h2>4. 会計</h2>${none("SOROBAN の記録は、会計・副委員長・委員長だけが読めます。")}`);
+  // 協賛
+  if (tg) {
+    const orgs = {}; (tg.orgs || []).forEach(o => orgs[o.id] = o.name);
+    const ds = (tg.deals || []).filter(d => d.stage === "won" && inFy(d.expected || d.updatedAt));
+    sec.push(`<h2>5. 協賛・連携</h2><p class="lead">決まった協賛 <b>${ds.length}件</b>、協賛金の合計 <b>${yen(ds.reduce((t, d) => t + Number(d.amount || 0), 0))}</b></p>${ds.length ? `<table><tr><th>協賛先</th><th>件名</th><th>対象の企画</th><th class="n">内容</th></tr>${ds.map(d => `<tr><td>${esc(orgs[d.orgId] || "")}</td><td>${esc(d.title)}</td><td>${esc(d.event || "")}</td><td class="n">${d.amount ? yen(d.amount) : ""}${d.goods ? `<div>${esc(d.goods)}</div>` : ""}</td></tr>`).join("")}</table>` : ""}`);
+  } else sec.push(`<h2>5. 協賛・連携</h2>${noAccess("TSUNAGU")}`);
+  // 撮影
+  if (ut) {
+    const ss = (ut.shoots || []).filter(s => inFy(s.createdAt));
+    sec.push(`<h2>6. 撮影許諾</h2><p class="lead">撮影 <b>${ss.length}件</b>、いただいた同意 <b>${ss.reduce((t, s) => t + (s.count || 0), 0)}件</b>${ss.some(s => s.revoked) ? `（撤回 ${ss.reduce((t, s) => t + (s.revoked || 0), 0)}件）` : ""}</p>${ss.length ? `<table><tr><th>撮影</th><th>日時・場所</th><th class="n">同意</th></tr>${ss.map(s => `<tr><td>${esc(s.title)}</td><td>${esc([s.when, s.place].filter(Boolean).join("・"))}</td><td class="n">${s.count || 0}件</td></tr>`).join("")}</table>` : ""}`);
+  } else sec.push(`<h2>6. 撮影許諾</h2>${noAccess("UTSUSU")}`);
+  // 文書
+  if (fm) {
+    const ds = (fm.docs || []).filter(d => d.fiscalYear === y && d.status === "issued"), k = {};
+    ds.forEach(d => k[d.kind || "その他"] = (k[d.kind || "その他"] || 0) + 1);
+    sec.push(`<h2>7. 発信した文書</h2><p class="lead">発番した文書 <b>${ds.length}件</b>${Object.keys(k).length ? "（" + Object.entries(k).map(([a, b]) => `${esc(a)} ${b}件`).join("、") + "）" : ""}</p>${ds.length ? `<table><tr><th>番号</th><th>発信日</th><th>件名</th><th>宛先</th></tr>${ds.sort((a, b) => (a.seq || 0) - (b.seq || 0)).map(d => `<tr><td>${esc(d.number)}</td><td>${esc(dt(d.issueDate))}</td><td>${esc(d.subject)}</td><td>${esc(d.toText)}</td></tr>`).join("")}</table>` : ""}`);
+  } else sec.push(`<h2>7. 発信した文書</h2>${noAccess("FUMI")}`);
+  const made = new Date().toLocaleDateString("ja-JP");
+  w.document.open();
+  w.document.write(`<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>${y}年度 活動報告</title><style>
+    @page{size:A4;margin:16mm 15mm}*{box-sizing:border-box}
+    body{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;color:#1B1F24;font-size:10.5pt;line-height:1.7;margin:0 auto;max-width:180mm;padding:10mm 0}
+    header{border-bottom:2px solid #1B1F24;padding-bottom:6mm;margin-bottom:6mm}header h1{font-size:20pt;margin:0;letter-spacing:.08em}header p{margin:2mm 0 0;color:#4A5260;font-size:9.5pt}
+    h2{font-size:12.5pt;margin:7mm 0 2mm;padding-left:3mm;border-left:3px solid #1B1F24;break-after:avoid}
+    .lead{margin:0 0 2mm}.none,.note{color:#5A6270;font-size:9.5pt;margin:0 0 2mm}
+    table{width:100%;border-collapse:collapse;font-size:9.5pt;margin:1mm 0 2mm;font-family:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
+    th,td{border-bottom:1px solid #C9CED6;padding:1.4mm 2mm;text-align:left;vertical-align:top}th{background:#F1F3F6;font-weight:600}
+    td.n,th.n{text-align:right;white-space:nowrap}tr{break-inside:avoid}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+    .bar{position:sticky;top:0;background:#fff;padding:3mm 0;display:flex;gap:3mm;justify-content:flex-end}
+    .bar button{font:inherit;padding:2mm 5mm;border:1px solid #1B1F24;background:#1B1F24;color:#fff;border-radius:6px;cursor:pointer}
+    footer{margin-top:10mm;color:#5A6270;font-size:8.5pt;border-top:1px solid #C9CED6;padding-top:3mm}
+    @media print{.bar{display:none}body{padding:0}}</style></head><body>
+    <div class="bar"><button onclick="print()">PDFで保存・印刷</button></div>
+    <header><h1>${y}年度 活動報告</h1><p>名古屋学生自治会　対象期間：${y}年4月1日〜${y + 1}年3月31日　／　作成日：${made}</p></header>
+    ${sec.join("")}
+    <footer>この報告書は、自治会アプリ（TANE・TSUDOI・HANKO・SOROBAN・TSUNAGU・UTSUSU・FUMI）の記録から自動で作成しました。作成した人（${esc(S.me.name || S.me.email)}）が見られる記録だけを集計しています。数字は作成時点のものです。</footer>
+    </body></html>`);
+  w.document.close();
+}
+
+// ---------- すべてのアプリから探す（各アプリの画面データ＝この端末に保存した内容から探す） ----------
+const XS = {
+  hanko: { list: d => d.requests, t: r => r.title, sub: r => [r.no, r.applicantName, r.amount != null ? Number(r.amount).toLocaleString() + "円" : "", r.vendor].filter(Boolean).join("・"), text: r => [r.reason, r.category], at: r => r.updatedAt, url: r => "ringi/?open=" + encodeURIComponent(r.id) },
+  tane: { list: d => d.proposals, t: r => r.title, sub: r => [r.no, r.applicantName, r.eventDate].filter(Boolean).join("・"), text: r => [r.data && r.data.purpose, r.data && r.data.place, r.data && r.data.detail], at: r => r.updatedAt, url: r => "tane/?open=" + encodeURIComponent(r.id) },
+  utsusu: { list: d => d.shoots, t: r => r.title, sub: r => [r.when, r.place, r.createdByName].filter(Boolean).join("・"), text: r => [r.purpose], at: r => r.updatedAt || r.createdAt, url: r => "utsusu/?open=" + encodeURIComponent(r.id) },
+  shirase: { list: d => d.notices, t: r => r.title, sub: r => [r.fromName, r.all ? "全員あて" : ""].filter(Boolean).join("・"), text: r => [r.body], at: r => r.postedAt || r.createdAt, url: r => "shirase/?n=" + encodeURIComponent(r.id) },
+  tsudoi: { list: d => d.events, t: r => r.title, sub: r => [r.kind === "attend" ? "出欠確認" : "日程調整", r.place, r.createdByName].filter(Boolean).join("・"), text: r => [r.note], at: r => r.updatedAt || r.createdAt, url: r => "tsudoi/?e=" + encodeURIComponent(r.id) },
+  tsunagu: { list: d => [].concat((d.orgs || []).map(o => Object.assign({ _k: "団体" }, o)), (d.contacts || []).map(c => Object.assign({ _k: "連絡先" }, c)), (d.deals || []).map(x => Object.assign({ _k: "協賛" }, x))),
+    t: r => r.name || r.title, sub: r => [r._k, r._k === "団体" ? r.sub : ((XS._orgs || {})[r.orgId] || ""), r.title && r._k === "連絡先" ? r.title : ""].filter(Boolean).join("・"),
+    text: r => [r.kana, r.tags, r.note, r.email], at: r => r.updatedAt || r.createdAt, url: r => "tsunagu/?o=" + encodeURIComponent(r._k === "団体" ? r.id : r.orgId) },
+  fumi: { list: d => d.docs, t: r => r.subject, sub: r => [r.number || "下書き", r.toText, r.issueDate].filter(Boolean).join("・"), text: r => [], at: r => r.updatedAt, url: r => "fumi/?open=" + encodeURIComponent(r.id) },
+  soroban: { list: d => (d.entries || []).filter(e => !e.void), t: r => r.memo || r.category, sub: r => [r.date, r.type === "income" ? "収入" : r.type === "expense" ? "支出" : "振替", r.category, Number(r.amount || 0).toLocaleString() + "円", r.counterparty].filter(Boolean).join("・"), text: r => [r.project, r.counterparty], at: r => Date.parse(r.date) || 0, url: r => "soroban/" },
+  shiori: { list: d => d.pages, t: r => r.title, sub: r => [r.category, (r.tags || []).map(x => "#" + x).join(" "), r.updatedByName].filter(Boolean).join("・"), text: r => [r.body], at: r => r.updatedAt, url: r => "shiori/#/p/" + encodeURIComponent(r.id) }
+};
+const xnorm = v => String(v || "").normalize("NFKC").toLowerCase().replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+function xsData(key) { try { const c = JSON.parse(localStorage.getItem("cache_" + key) || "null"); return c && c.email === S.me.email ? c.j.data : null; } catch (e) { return null; } }
+function xsearch(q) {
+  const box = document.getElementById("xres"), home = document.getElementById("home"); if (!box) return;
+  const words = xnorm(q).split(/\s+/).filter(Boolean);
+  if (!words.length) { box.innerHTML = ""; home.hidden = false; return; }
+  home.hidden = true;
+  const mark = t => { let h = esc(t); words.forEach(w => { const i = xnorm(t).indexOf(w); if (i >= 0 && xnorm(t).length === String(t).length) h = esc(t.slice(0, i)) + "<mark>" + esc(t.slice(i, i + w.length)) + "</mark>" + esc(t.slice(i + w.length)); }); return h; };
+  // タイトルや補足に出ていない言葉で当たったときは、本文の該当箇所を少し見せる
+  const snip = (x, r) => {
+    const shown = xnorm([x.t(r), x.sub(r)].join(" "));
+    const w = words.find(w => !shown.includes(w)); if (!w) return "";
+    const t = (x.text(r) || []).map(v => String(v || "")).find(v => xnorm(v).includes(w)); if (!t) return "";
+    const flat = t.replace(/\s+/g, " "), i = xnorm(flat).indexOf(w); if (i < 0 || xnorm(flat).length !== flat.length) return `<i>${esc(flat.slice(0, 80))}</i>`;
+    const a = Math.max(0, i - 30);
+    return `<i>${a ? "…" : ""}${esc(flat.slice(a, i))}<mark>${esc(flat.slice(i, i + w.length))}</mark>${esc(flat.slice(i + w.length, i + w.length + 50))}</i>`;
+  };
+  const groups = [], missing = [];
+  APPS.forEach(a => {
+    const x = XS[a.key], d = xsData(a.key);
+    if (!x) return; if (!d) { if (S.data[a.key]) missing.push(a.name); return; }
+    if (a.key === "tsunagu") XS._orgs = Object.fromEntries((d.orgs || []).map(o => [o.id, o.name]));
+    const hits = (x.list(d) || []).filter(r => { const hay = xnorm([x.t(r), x.sub(r)].concat(x.text(r) || []).join(" ")); return words.every(w => hay.includes(w)); })
+      .sort((p, q2) => (x.at(q2) || 0) - (x.at(p) || 0));
+    if (hits.length) groups.push({ a, x, hits });
+  });
+  const total = groups.reduce((n, g) => n + g.hits.length, 0);
+  box.innerHTML = `<div class="xsum">${total ? `「${esc(q)}」の検索結果：${total}件` : `「${esc(q)}」に当てはまるものはありませんでした`}${missing.length ? `<span>（${esc(missing.join("・"))} はまだ読み込み中です）</span>` : ""}</div>`
+    + groups.map(g => `<section class="xg"><h2><span class="seal sm" style="background:${g.a.color}">${g.a.seal}</span>${g.a.name}<small>${g.a.sub}</small><em>${g.hits.length}件</em></h2>
+      ${g.hits.slice(0, g.a.more ? 50 : 6).map(r => `<a class="xi" href="${BASE}${esc(g.x.url(r))}"><b>${mark(String(g.x.t(r) || "（無題）"))}</b><span>${esc(g.x.sub(r))}</span>${snip(g.x, r)}</a>`).join("")}
+      ${g.hits.length > 6 && !g.a.more ? `<button class="xmore" onclick="App.xmore('${g.a.key}')">ほか ${g.hits.length - 6} 件を表示</button>` : ""}</section>`).join("");
+}
+// スマホをなくしたときなど：すべての端末・すべてのアプリで自分のログインを無効にする
+async function logoutAll() {
+  if (!confirm("すべての端末（スマホ・パソコン）で、自治会アプリのログインを無効にします。この端末もログアウトします。よろしいですか？")) return;
+  const fails = [];
+  await Promise.all(APPS.filter(a => S.data[a.key]).map(a => fetch(a.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ idToken: S.token, session: localStorage.getItem("jichi_session"), action: "logoutAll", payload: {} }) })
+    .then(r => r.json()).then(j => { if (!j.ok) fails.push(`${a.name}：${j.error}`); }).catch(e => fails.push(`${a.name}：${e.message}`))));
+  try { await pushCall("/push/clear"); const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch (e) {}
+  logout();
+  if (fails.length) alert("次のアプリではうまくいきませんでした。KAGI の管理者に「全端末からログアウト」を依頼してください。\n\n" + fails.join("\n"));
+}
+// ---------- パソコン・スマホにインストール（1つの「自治会アプリ」として） ----------
+// manifest.json の scope を "/" にしているので、インストールしたウィンドウの中で HANKO・TANE なども開ける。
+let installEvt = null;
+const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if (S.me) render(); });
+window.addEventListener("appinstalled", () => { installEvt = null; try { localStorage.setItem("tobira_installed", "1"); } catch (e) {} if (S.me) render(); });
+function installBar() {
+  if (standalone()) return "";
+  try { if (localStorage.getItem("tobira_install_hide") === "1") return ""; } catch (e) {}
+  const touch = matchMedia("(pointer: coarse)").matches;
+  if (installEvt) return `<div class="inst"><span>${touch ? "ホーム画面" : "パソコン"}にインストールすると、すべての自治会アプリを1つのアプリとして開けます。</span><button class="ib" onclick="App.install()">${touch ? "ホーム画面に追加" : "パソコンにインストール"}</button><button class="ix" onclick="App.hideInstall()" aria-label="閉じる">×</button></div>`;
+  if (isIOS) return `<div class="inst"><span>iPhone・iPad では、Safari の共有ボタン（□に↑）から「ホーム画面に追加」を選ぶと、アプリのように開けます。</span><button class="ix" onclick="App.hideInstall()" aria-label="閉じる">×</button></div>`;
+  return "";
+}
+async function install() {
+  if (!installEvt) return;
+  installEvt.prompt();
+  try { await installEvt.userChoice; } catch (e) {}
+  installEvt = null; render();
+}
+// ---------- この端末への通知（Windows・Mac・Android・iPhone） ----------
+// メールでお知らせが送られるときに、同じ内容をこの端末にも通知する（中継サーバーが送る）。
+const PUSH_API = "https://jichi-mail-relay.tomoya-univ.workers.dev";
+const N = { on: false, busy: false };
+const pushOK = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+async function notifState() {
+  if (!pushOK()) return;
+  try { const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription(); N.on = !!sub && Notification.permission === "granted"; } catch (e) {}
+  if (S.me) render();
+}
+function notifBtn() {
+  if (!pushOK()) return isIOS && !standalone() ? `<button onclick="alert('iPhone・iPad で通知を受け取るには、まず Safari の共有ボタンから「ホーム画面に追加」をして、ホーム画面のアイコンから開いてください。')">🔔 通知を受け取るには</button>` : "";
+  if (N.busy) return `<button disabled>🔔 設定しています…</button>`;
+  return N.on ? `<button onclick="App.notifTest()" title="この端末にテストの通知を送ります">🔔 通知：オン（テスト）</button>　<button onclick="App.notifOff()">通知を止める</button>`
+    : `<button onclick="App.notifOn()" title="承認の依頼や出欠の催促などを、この端末に通知します">🔔 この端末に通知を届ける</button>`;
+}
+const pushCall = (path, body) => fetch(PUSH_API + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ session: localStorage.getItem("jichi_session") }, body || {})) }).then(r => r.json());
+async function notifOn() {
+  N.busy = true; render();
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== "granted") throw new Error("通知が許可されませんでした。ブラウザ（またはスマホ）の設定で、このサイトの通知を「許可」にしてください。");
+    const reg = await navigator.serviceWorker.ready;
+    const k = await fetch(PUSH_API + "/push/key").then(r => r.json());
+    if (!k.ok) throw new Error("通知の準備ができていません（" + k.error + "）");
+    const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(atob(k.key.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((k.key.length + 3) % 4)), c => c.charCodeAt(0)) });
+    const j = await pushCall("/push/subscribe", { sub: sub.toJSON(), ua: navigator.userAgent.match(/(Windows|Mac OS X|Android|iPhone|iPad)/)?.[1] || "" });
+    if (!j.ok) throw new Error(j.error);
+    N.on = true;
+    await pushCall("/push/test");
+  } catch (e) { alert(e.message || String(e)); }
+  N.busy = false; render();
+}
+async function notifOff() {
+  N.busy = true; render();
+  try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (sub) { await pushCall("/push/unsubscribe", { endpoint: sub.endpoint }).catch(() => {}); await sub.unsubscribe(); } } catch (e) {}
+  N.on = false; N.busy = false; render();
+}
+async function notifTest() {
+  const j = await pushCall("/push/test").catch(e => ({ ok: false, error: e.message }));
+  if (!j.ok) alert("送れませんでした：" + j.error); else if (!j.sent) alert("この端末の登録が見つかりませんでした。「通知を止める」を押してから、もう一度オンにしてください。");
+}
+// 対応が必要な件数を、アプリのアイコンに数字で出す（対応している端末のみ。TOBIRA を開いたときに更新）
+function setBadge(n) {
+  if (n == null || !("setAppBadge" in navigator)) return;
+  try { n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } catch (e) {}
+}
+window.App = {
+  favEdit: () => { S.favEdit = !S.favEdit; render(); },
+  favDel: i => { const f = lsj("ux_fav"); f.splice(i, 1); localStorage.setItem("ux_fav", JSON.stringify(f)); render(); },
+  favMove: (i, d) => { const f = lsj("ux_fav"), j = i + d; if (j < 0 || j >= f.length) return; [f[i], f[j]] = [f[j], f[i]]; localStorage.setItem("ux_fav", JSON.stringify(f)); render(); }, roomSet, roomLog: () => { ROOM.log = !ROOM.log; roomPaint(); }, roomQr, report: () => report().catch(e => alert(e.message)), calAdd, logout, logoutAll, install, notifOn, notifOff, notifTest, hideInstall: () => { try { localStorage.setItem("tobira_install_hide", "1"); } catch (e) {} render(); }, moreTasks: () => { S.allTasks = true; render(); },
+  search: v => { S.q = v; xsearch(v); },
+  xmore: k => { const a = APPS.find(x => x.key === k); a.more = true; xsearch(S.q); }
+};
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(() => notifState()).catch(() => {});
+boot();
+</script>
+</body>
+</html>

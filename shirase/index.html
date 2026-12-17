@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1E3A4A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SHIRASE">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<title>SHIRASE｜通知</title>
+<script src="https://accounts.google.com/gsi/client" async></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Old+Mincho:wght@600;900&display=swap" rel="stylesheet">
+<style>
+/* ===== 稟議：紙・藍・朱 ===== */
+:root{
+  --paper:#F4F6F9; --surface:#FFFFFF; --sunken:#EEF1F5;
+  --ink:#1B2540; --band:#1E3A4A; --ink-2:#4A5470; --muted:#7A8297; --line:#E1E5EC; --line-2:#CDD3DE;
+  --ai:#25408F; --ai-2:#1B3175; --ai-soft:#E8EDF8;
+  --shu:#C7302B; --shu-soft:#FBEDEC;
+  --ok:#1F7A4D; --warn:#A8620B; --ng:#A8243B;
+  --r-s:6px; --r:10px; --r-l:16px;
+  --sans:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI",sans-serif;
+  --mincho:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--sans);font-size:14.5px;line-height:1.7;color:var(--ink);background:var(--paper);font-feature-settings:"palt"}
+:focus-visible{outline:2px solid var(--ai);outline-offset:2px;border-radius:4px}
+a{color:var(--ai)}
+.muted{color:var(--muted)}
+
+/* ---- レイアウト：左に藍の帯 ---- */
+.shell{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+.side{background:var(--band);color:#D3E3EB;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;padding:22px 14px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 22px}
+.brand .seal{width:38px;height:38px;border-radius:50%;border:2px solid var(--shu);color:var(--shu);display:grid;place-items:center;font-family:var(--mincho);font-weight:900;font-size:18px;background:#fff;transform:rotate(-8deg)}
+.brand b{font-family:var(--mincho);font-weight:900;color:#fff;font-size:18px;letter-spacing:.14em}
+.brand small{display:block;font-size:11px;color:#A9C2CF;letter-spacing:.02em;font-weight:400}
+.side nav{display:flex;flex-direction:column;gap:2px}
+.side nav button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:8px;color:#D3E3EB;font-size:14px}
+.side nav button:hover{background:rgba(255,255,255,.06);color:#fff}
+.side nav button.active{background:#fff;color:var(--ink);font-weight:700}
+.side nav button:focus-visible{outline:2px solid #fff}
+.side .me{margin-top:auto;padding:14px 10px 0;border-top:1px solid rgba(255,255,255,.1);font-size:13px}
+.side .me .n{color:#fff;font-weight:500}
+.side .me .r{font-size:12px;color:#A9C2CF}
+.side .me button{all:unset;cursor:pointer;margin-top:8px;font-size:12px;color:#D3E3EB;text-decoration:underline;text-underline-offset:3px}
+.content{min-width:0;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:26px 40px 6px}
+.topbar h1{margin:0;font-family:var(--mincho);font-weight:900;font-size:26px;letter-spacing:.04em}
+main{padding:14px 40px 60px;max-width:1080px;width:100%}
+
+/* ---- 面 ---- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);padding:22px 24px;margin-bottom:18px}
+.card h2{font-size:15px;font-weight:700;margin:0 0 12px}
+.empty{color:var(--muted);text-align:center;padding:36px 0;font-size:14px}
+
+/* ---- 表 ---- */
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;font-weight:500;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:13px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+tr.row{cursor:pointer}
+tr.row:hover td{background:#F8F9FC}
+tr.row td:first-child{font-variant-numeric:tabular-nums;color:var(--ink-2);font-size:13px;white-space:nowrap}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sub{font-size:12px;color:var(--muted)}
+
+/* ---- 状態 ---- */
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;white-space:nowrap;color:var(--ink-2)}
+.badge::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.b-pending{color:var(--ai)}.b-returned{color:var(--warn)}.b-approved{color:var(--ok)}
+.b-purchased{color:#1C6E8C}.b-settled{color:#4A5A6A}.b-rejected{color:var(--ng)}.b-withdrawn{color:var(--muted)}
+.count{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--shu);color:#fff;font-size:11px;font-weight:700}
+.side nav button.active .count{background:var(--shu)}
+.lock{display:inline-block;font-size:11px;padding:0 7px;border-radius:4px;border:1px solid var(--line-2);color:var(--ink-2);margin-left:6px;vertical-align:1px}
+.due{font-size:11px;font-weight:700;color:var(--warn);background:#FDF3E2;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:1px;white-space:nowrap}
+.due.past{color:#fff;background:var(--ng)}
+.clip{font-size:11px;color:var(--ink-2);border:1px solid var(--line-2);border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:1px}
+
+/* ---- 入力 ---- */
+label{display:block;font-size:12.5px;color:var(--ink-2);margin:16px 0 6px;font-weight:500}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line-2);border-radius:var(--r-s);font:inherit;font-size:14px;color:var(--ink);background:#fff;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ai);box-shadow:0 0 0 3px var(--ai-soft)}
+input[type=file]{padding:8px;background:var(--sunken);border-style:dashed}
+textarea{min-height:96px;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.inline{display:flex;gap:8px;align-items:center}
+
+/* ---- ボタン ---- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line-2);background:#fff;color:var(--ink);padding:9px 16px;border-radius:var(--r-s);cursor:pointer;font:inherit;font-size:14px;font-weight:500;white-space:nowrap;transition:background .15s,border-color .15s}
+.btn:hover{background:var(--sunken)}
+.btn.primary{background:var(--ai);border-color:var(--ai);color:#fff}.btn.primary:hover{background:var(--ai-2)}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}.btn.ok:hover{filter:brightness(.93)}
+.btn.warn{background:#fff;border-color:#E3C9A0;color:var(--warn)}.btn.warn:hover{background:#FDF6EA}
+.btn.ng{background:#fff;border-color:#E8BEC6;color:var(--ng)}.btn.ng:hover{background:#FCF1F3}
+.btn.sm{padding:5px 11px;font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+
+/* ---- 判子（承認の印） ---- */
+.stamps{display:flex;gap:18px;margin:6px 0 4px;flex-wrap:wrap}
+.stamp{width:92px;height:92px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.25}
+.stamp .role{font-size:11px}
+.stamp .who{font-family:var(--mincho);font-weight:900;font-size:17px;margin:2px 0}
+.stamp .when{font-size:10px}
+.stamp.done{border:3px double var(--shu);color:var(--shu);background:var(--shu-soft);transform:rotate(-7deg)}
+.stamp.done:nth-child(2){transform:rotate(5deg)}
+.stamp.wait{border:2px dashed var(--line-2);color:var(--muted)}
+.stamp.wait .who{font-family:var(--sans);font-weight:500;font-size:13px}
+@media (prefers-reduced-motion:no-preference){.stamp.done.fresh{animation:press .45s cubic-bezier(.2,1.6,.4,1)}}
+@keyframes press{0%{transform:scale(1.5) rotate(-18deg);opacity:0}100%{transform:scale(1) rotate(-7deg);opacity:1}}
+
+/* ---- 詳細：右から出るシート ---- */
+.modal-bg{position:fixed;inset:0;background:rgba(19,26,46,.38);display:flex;justify-content:flex-end;z-index:10}
+.modal{background:var(--surface);width:min(680px,100%);height:100%;overflow:auto;padding:30px 34px 40px;box-shadow:-20px 0 50px rgba(19,26,46,.18)}
+@media (prefers-reduced-motion:no-preference){.modal{animation:slide .22s ease-out}.modal-bg{animation:fade .2s}}
+@keyframes slide{from{transform:translateX(40px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}}
+.modal h2.title{font-family:var(--mincho);font-weight:900;font-size:24px;line-height:1.4;margin:8px 0 18px}
+dl{display:grid;grid-template-columns:96px 1fr;gap:10px 16px;margin:0;font-size:14px}
+dt{color:var(--muted);font-size:12.5px;padding-top:2px}dd{margin:0;white-space:pre-wrap;word-break:break-word}
+dd.amount{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.hist{position:relative;margin-top:6px;padding-left:18px}
+.hist::before{content:"";position:absolute;left:4px;top:6px;bottom:6px;width:1px;background:var(--line-2)}
+.hist>div{position:relative;margin-bottom:12px;font-size:13.5px}
+.hist>div::before{content:"";position:absolute;left:-18px;top:8px;width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid var(--ai)}
+.hist .c{margin-top:2px;padding:8px 12px;background:var(--sunken);border-radius:var(--r-s);white-space:pre-wrap}
+.section{border-top:1px solid var(--line);margin-top:22px;padding-top:6px}
+.section h3{font-size:14px;margin:12px 0 0}
+.note{background:var(--sunken);border-radius:var(--r);padding:12px 14px;font-size:13px;margin-top:12px}
+.files{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.file{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.file .tag{font-size:11px;padding:0 6px;border-radius:4px;border:1px solid var(--line-2);color:var(--ink-2)}
+.file .tag.receipt{border-color:#B9D6E2;color:#1C6E8C}
+.route{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+
+/* ---- 一覧の上 ---- */
+.toolbar{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.toolbar h2{margin:0}
+.filters{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:8px;margin-bottom:8px;padding:12px;background:var(--sunken);border-radius:var(--r)}
+.filters input,.filters select{padding:7px 10px;font-size:13px}
+
+/* ---- 予算・集計 ---- */
+.bar{height:6px;background:var(--sunken);border-radius:3px;overflow:hidden;min-width:80px}
+.bar>div{height:100%;background:var(--ai);border-radius:3px}
+.bar.over>div{background:var(--ng)}
+.over-t{color:var(--ng);font-weight:700}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);padding:16px 18px}
+.tile .k{font-size:12.5px;color:var(--muted)}
+.tile .v{font-size:26px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.vchart{display:flex;align-items:flex-end;gap:2px;height:190px;border-bottom:1px solid var(--line-2);padding-top:8px}
+.vchart .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.vchart .col .b{width:62%;max-width:34px;background:var(--ai);border-radius:4px 4px 0 0}
+.vchart .col:hover .b{background:var(--ai-2)}
+.vlabels{display:flex;gap:2px}.vlabels span{flex:1;text-align:center;font-size:11px;color:var(--muted);padding-top:6px}
+.hrow{display:grid;grid-template-columns:96px 1fr 110px;gap:10px;align-items:center;margin:8px 0;font-size:13.5px}
+.hrow .t{background:var(--sunken);border-radius:4px;height:12px;overflow:hidden}
+.hrow .t>div{height:100%;background:var(--ai);border-radius:0 4px 4px 0}
+.hrow:hover .t>div{background:var(--ai-2)}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;padding:6px 9px;border-radius:6px;z-index:40;display:none;white-space:nowrap}
+
+/* ---- ログイン ---- */
+.center{min-height:100vh;display:grid;place-items:center;padding:24px}
+.login{width:100%;max-width:400px;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:44px 32px 36px}
+.login .seal{width:84px;height:84px;margin:0 auto 18px;border-radius:50%;border:3px double var(--shu);color:var(--shu);display:grid;place-items:center;font-family:var(--mincho);font-weight:900;font-size:34px;background:var(--shu-soft);transform:rotate(-8deg)}
+.login h2{font-family:var(--mincho);font-weight:900;font-size:24px;margin:0 0 6px;letter-spacing:.06em}
+.login h2.brandname{font-size:34px;letter-spacing:.22em;margin:0 0 2px;padding-left:.22em}
+.login .tag{font-size:12.5px;color:var(--ink-2);letter-spacing:.1em;margin-bottom:18px}
+.login p{color:var(--muted);font-size:13.5px;margin:0 0 22px}
+#gbtn{display:flex;justify-content:center}
+
+/* ---- 通知・処理中 ---- */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;z-index:30;font-size:13.5px;box-shadow:0 8px 24px rgba(19,26,46,.25)}
+.busy{position:fixed;inset:0;background:rgba(244,246,249,.6);display:grid;place-items:center;z-index:25;font-weight:500;color:var(--ink-2);backdrop-filter:blur(1px)}
+
+/* ---- スマホ ---- */
+@media(max-width:860px){
+  .shell{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .side{position:sticky;top:0;height:auto;z-index:5;padding:10px 12px;flex-direction:row;align-items:center;gap:10px;overflow-x:auto}
+  .brand{padding:0}.brand div{display:none}
+  .side nav{flex-direction:row}
+  .side nav button{white-space:nowrap;padding:7px 10px;gap:6px}
+  .side .me{display:none}
+  .topbar{padding:18px 16px 4px}.topbar h1{font-size:21px}
+  main{padding:10px 16px 40px}
+  .card{padding:16px;border-radius:var(--r)}
+  .grid2,.tiles{grid-template-columns:1fr 1fr}
+  .filters{grid-template-columns:1fr 1fr}
+  .hide-sm{display:none}
+  .card{overflow-x:auto}
+  table.wide{min-width:640px}
+  table.wide td:first-child{white-space:nowrap}
+  td,th{padding-left:6px;padding-right:6px}
+  tr.row td:nth-child(2){min-width:150px}
+  dl{grid-template-columns:1fr;gap:2px}dt{margin-top:8px}
+  .modal{padding:22px 18px 32px}
+}
+.only-sm{display:none}
+@media(max-width:860px){.only-sm{display:inline-flex}}
+@media(max-width:520px){.grid2{grid-template-columns:1fr}}
+
+.seal svg{width:64%;height:64%;display:block}.seal:has(svg){transform:none}
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* theme-gradient */
+html:root{--muted:#5F677C;--theme:#2F6889;--theme-soft:#C1D2DC;--theme-tint:#4E7F9B;--ai:#2F6889;--ai-2:#275570;--ai-soft:#E6EDF1}
+html{background:var(--theme-tint)}
+body{background:transparent;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#fff 0%,var(--theme-soft) 28%,var(--theme-tint) 100%)}
+.side{background:linear-gradient(170deg,var(--band) 0%,#2F6889 60%,#6992AA 100%) !important}
+.side .me .r{color:rgba(255,255,255,.82) !important}
+.side .me button{color:#fff !important}
+.ptop{background:linear-gradient(160deg,var(--band) 0%,#2F6889 50%,#638EA6 100%) !important}
+.pmain{position:relative;z-index:1}
+.login .seal,.brand .seal,.pubhead .seal{background:url(icon-192.png) center/cover no-repeat !important;border:none !important;border-radius:24% !important;transform:none !important;box-shadow:0 6px 16px rgba(0,0,0,.18) !important}
+.login .seal{box-shadow:0 12px 28px rgba(0,0,0,.22) !important}
+.login .seal svg,.brand .seal svg,.pubhead .seal svg{display:none}
+html:has(.pubwrap){background:var(--theme-soft)}
+html:has(.pubwrap) body::before{background:linear-gradient(180deg,#fff 0%,var(--theme-soft) 100%)}
+.content :is(p,label,span).muted:not(.card *,.modal *,.sheet *,.tile *,.fsec *,.stat *,.stats *,.login *,.empty *,.paper *,.side-card *,table *,.topbar *,.ux-intro *,.ev *,#modal *,.bulkbar *,.dcard *,.inline .btn){display:inline-block;width:fit-content;max-width:100%;background:rgba(255,255,255,.96);color:#4A5470 !important;padding:6px 12px !important;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.content p.muted.draft-hint{margin-left:auto !important}
+@media screen and (prefers-color-scheme:dark){
+html:root{color-scheme:dark;--paper:#10141C;--surface:#1A202B;--sunken:#141922;--ink:#E7EAF1;--ink-2:#BAC2D3;--muted:#949CB0;--line:#2B3342;--line-2:#3B4557;--ai-soft:#20313B;--shu-soft:#3A2224;--theme-soft:#18262E;--theme-tint:#1A394B}
+body::before{background:linear-gradient(180deg,#10141C 0%,var(--theme-soft) 35%,var(--theme-tint) 100%)}
+html:has(.pubwrap) body::before{background:linear-gradient(180deg,#10141C 0%,var(--theme-soft) 100%)}
+html:has(.pubwrap){background:var(--theme-soft)}
+a{color:#638EA6}
+.btn,input,select,textarea,.tool,.rbox,.ckbig,.appc,.btn.ng,.btn.warn{background:var(--surface);color:var(--ink)}
+html:root{--ai:#638EA6;--ai-2:#82A5B8}
+.btn.primary{background:#2F6889 !important;border-color:#2F6889 !important;color:#fff !important}.btn.primary:hover{background:#275570 !important}
+.vchart .col .b,.hrow .t>div,.bar>div{background:#5986A1}
+.appc{background:var(--surface) !important;color:var(--ink) !important}
+.month h2 .mhead{color:var(--ai) !important}
+.fsec>h2,.fsec h2{color:var(--ai) !important}
+.req{color:#FF8E87 !important}
+.side nav button.active{background:rgba(255,255,255,.92);color:#1B2540}
+.hist>div::before{background:var(--surface)}
+[style*="background:#F"],[style*="background:#E"],[style*="background: #F"],[style*="background:#f"],[style*="background:#e"]{color:#1B2540}
+input::placeholder,textarea::placeholder{color:#7C849A}
+.content :is(p,label,span).muted:not(.card *,.modal *,.sheet *,.tile *,.fsec *,.stat *,.stats *,.login *,.empty *,.paper *,.side-card *,table *,.topbar *,.ux-intro *,.ev *,#modal *,.bulkbar *,.dcard *,.inline .btn){background:rgba(26,32,43,.96);color:#BAC2D3 !important}
+}
+@media screen and (prefers-color-scheme:dark){
+html .side nav button.active,html input,select,textarea,html .btn,html .btn.warn,html .btn.ng,html .hist>div::before,html .picker{background:var(--surface);color:var(--ink)}
+html .due,html .ev,html .chosen span{--ink:#1B2540;--ink-2:#4A5470;--muted:#6B7385;--line:#E1E5EC;--line-2:#CDD3DE;--surface:#FFFFFF;--sunken:#EEF1F5;color-scheme:light}
+html tr.row:hover td,html .btn.warn:hover,html .btn.ng:hover{--ink:#1B2540;--ink-2:#4A5470;--muted:#6B7385;--line:#E1E5EC;--line-2:#CDD3DE;--surface:#FFFFFF;--sunken:#EEF1F5;color-scheme:light;color:#1B2540}
+[style*="background:#F"],[style*="background:#E"],[style*="background: #F"],[style*="background:#f"],[style*="background:#e"],[style*="background:#fff"]{--ink:#1B2540;--ink-2:#4A5470;--muted:#6B7385;--line:#E1E5EC;--line-2:#CDD3DE;--surface:#FFFFFF;--sunken:#EEF1F5;color-scheme:light;color:#1B2540}
+.side nav button.active{background:rgba(255,255,255,.92) !important;color:#1B2540 !important}
+}
+@media print{body::before{display:none}html{background:#fff}}
+/* /theme-gradient */
+</style>
+
+<style>
+/* ---- TANE 追加 ---- */
+.fsec{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);padding:6px 24px 22px;margin-bottom:16px;display:grid;grid-template-columns:120px 1fr;gap:0 22px}
+.fsec>h2{grid-column:1;font-family:var(--mincho);font-weight:900;font-size:16px;margin:18px 0 0;line-height:1.5;color:var(--band)}
+.fsec>div{grid-column:2;min-width:0}
+.fsec .hint{font-size:12.5px;color:var(--muted);margin:16px 0 0}
+.rows{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.rowi{display:grid;grid-template-columns:1fr 1fr 34px;gap:8px;align-items:start}
+.rowi.b{grid-template-columns:1fr 160px 34px}
+.rowi textarea{min-height:60px}
+.x{all:unset;cursor:pointer;width:34px;height:38px;display:grid;place-items:center;border-radius:6px;color:var(--muted);font-size:18px}
+.x:hover{background:var(--sunken);color:var(--ng)}
+.total{display:flex;justify-content:flex-end;gap:12px;margin-top:10px;font-size:14px}
+.total b{font-size:18px;font-variant-numeric:tabular-nums}
+.sticky-bar{position:sticky;bottom:0;background:linear-gradient(transparent,var(--paper) 30%);padding:18px 0 10px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.req{color:var(--shu);margin-left:3px}
+.dsec{margin-top:18px}
+.dsec h3{font-family:var(--mincho);font-weight:900;font-size:15px;margin:0 0 6px;padding-bottom:4px;border-bottom:1px solid var(--line);color:var(--band)}
+.b-draft{color:var(--muted)}
+.ev{font-size:11px;font-weight:700;color:var(--band);background:#E5EFF4;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:1px;white-space:nowrap}
+@media(max-width:860px){.fsec{grid-template-columns:1fr;padding:4px 16px 18px}.fsec>h2,.fsec>div{grid-column:1}.rowi,.rowi.b{grid-template-columns:1fr 34px}.rowi>:nth-child(2){grid-column:1}.rowi .x{grid-row:1;grid-column:2}}
+</style>
+<style>
+.msgs{display:flex;flex-direction:column}
+.msg{display:grid;grid-template-columns:10px 1fr auto;gap:12px;align-items:start;padding:14px 6px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:6px}
+.msg:hover{background:var(--sunken)}
+.msg .dot{width:8px;height:8px;border-radius:50%;margin-top:8px}
+.msg.unread .dot{background:var(--shu)}
+.msg .t{font-size:14.5px}
+.msg.unread .t{font-weight:700}
+.msg .m{font-size:12.5px;color:var(--muted);margin-top:2px}
+.msg .w{font-size:12px;color:var(--muted);white-space:nowrap;text-align:right}
+.imp{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:var(--shu);border-radius:4px;padding:0 6px;margin-right:6px;vertical-align:1px}
+.tag2{display:inline-block;font-size:11px;color:var(--ink-2);background:var(--sunken);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:1px}
+.picker{border:1px solid var(--line-2);border-radius:var(--r);max-height:260px;overflow:auto;padding:6px;background:#fff}
+.picker label{display:flex;gap:10px;align-items:center;padding:6px 8px;border-radius:6px;font-size:14px;color:var(--ink);font-weight:400;margin:0;cursor:pointer}
+.picker label:hover{background:var(--sunken)}
+.picker input{width:auto;margin:0}
+.picker .e{font-size:12px;color:var(--muted)}
+.chosen{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chosen span{background:#E5EFF4;color:var(--band);border-radius:999px;padding:3px 10px;font-size:12.5px}
+.allbox{display:flex;gap:10px;align-items:center;font-size:14px;margin:10px 0;cursor:pointer;color:var(--ink);font-weight:500}
+.allbox input{width:auto;margin:0}
+.bodytext{white-space:pre-wrap;word-break:break-word;font-size:14.5px;line-height:1.9;margin:14px 0}
+.rd{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;font-size:13px}
+.rd div{background:var(--sunken);border-radius:6px;padding:6px 10px}
+.rd .ok{color:var(--ok)}
+</style>
+<!-- jichi-motion: 読み込み中の動き・画面切り替えのモーション（自治会アプリ共通） -->
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<style id="jichi-motion">
+/* 通信中：画面上部の細いバー */
+#jm-bar{position:fixed;top:0;left:0;right:0;height:3px;z-index:60;pointer-events:none;opacity:0;transition:opacity .25s;overflow:hidden}
+#jm-bar.on{opacity:1}
+#jm-bar::before{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;border-radius:0 3px 3px 0;background:var(--band,var(--ai,#2E3B5C));animation:jm-bar 1.15s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes jm-bar{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+/* 処理中の覆い：くるくる＋文字を少し遅らせて出す（一瞬で終わる処理ではちらつかない） */
+.busy{grid-auto-flow:row;align-content:center;justify-items:center;gap:14px;animation:jm-fade .2s .12s both}
+.busy::before{content:"";width:26px;height:26px;border-radius:50%;border:2.5px solid rgba(46,59,92,.16);border-top-color:var(--band,var(--ai,#2E3B5C));animation:jm-spin .8s linear infinite}
+@keyframes jm-spin{to{transform:rotate(360deg)}}
+body:has(.jm-load) .busy{display:none}
+@keyframes jm-fade{from{opacity:0}to{opacity:1}}
+/* 最初の読み込み：画面の形をうっすら見せる */
+.jm-load{max-width:880px;margin:0 auto;padding:56px 24px;display:block}
+.jm-load .jm-st{display:flex;align-items:center;gap:10px;color:var(--muted,#6B7385);font-size:13px;margin-bottom:26px;min-height:26px}
+.jm-load .jm-st::before{content:"";flex:none;width:16px;height:16px;border-radius:50%;border:2px solid rgba(46,59,92,.16);border-top-color:var(--band,var(--ai,#2E3B5C));animation:jm-spin .8s linear infinite}
+.jm-load .jm-sub{display:block;font-size:12px;color:var(--muted,#6B7385);opacity:0;transition:opacity .4s;margin-top:2px}
+.jm-load.slow .jm-sub{opacity:1}
+.jm-sk{border-radius:10px;background:linear-gradient(90deg,rgba(46,59,92,.06) 0%,rgba(46,59,92,.11) 40%,rgba(46,59,92,.06) 80%);background-size:300% 100%;animation:jm-shine 1.4s ease-in-out infinite;margin-bottom:14px}
+.jm-sk.t{height:28px;width:42%;margin-bottom:22px}
+.jm-sk.c{height:92px}
+.jm-sk.c:nth-of-type(3){height:132px;animation-delay:.12s}
+.jm-sk.c:nth-of-type(4){animation-delay:.24s}
+@keyframes jm-shine{from{background-position:100% 0}to{background-position:0 0}}
+/* 画面の切り替え：ふわっと出す */
+.jm-in{animation:jm-in .26s cubic-bezier(.2,.7,.2,1) both}
+.jm-in .card{animation:jm-in .3s cubic-bezier(.2,.7,.2,1) both}
+.jm-in .card:nth-child(2){animation-delay:.03s}.jm-in .card:nth-child(3){animation-delay:.06s}.jm-in .card:nth-child(4){animation-delay:.09s}.jm-in .card:nth-child(n+5){animation-delay:.12s}
+@keyframes jm-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* 通知（トースト）を下からすっと */
+.toast{animation:jm-toast .24s cubic-bezier(.2,.7,.2,1)}
+@keyframes jm-toast{from{opacity:0;transform:translate(-50%,10px)}}
+/* スマホ：上部のボタンが画面からはみ出さないように折り返す */
+@media(max-width:860px){.topbar .inline{flex-wrap:wrap;justify-content:flex-end}.toast{max-width:calc(100vw - 32px)}}
+@media (prefers-reduced-motion:reduce){#jm-bar::before,.jm-sk,.busy::before,.jm-load .jm-st::before{animation-duration:2.4s}.jm-in,.jm-in .card,.toast,.busy{animation:none}}
+</style>
+<script>
+(function () {
+  // ---- 通信中のバー（0.15秒以上かかる通信だけ表示） ----
+  var n = 0, t = null, bar = null;
+  function show() { if (!bar) { bar = document.createElement("div"); bar.id = "jm-bar"; document.body.appendChild(bar); } bar.classList.add("on"); }
+  function hide() { clearTimeout(t); t = null; if (bar) bar.classList.remove("on"); }
+  var f = window.fetch.bind(window);
+  window.fetch = function (u) {
+    var track = /script\.google(usercontent)?\.com|\/api$/.test(String(u && u.url || u));
+    if (track) { n++; if (!t) t = setTimeout(show, 150); }
+    var p = f.apply(window, arguments);
+    if (track) p.then(done, done);
+    return p;
+  };
+  function done() { n = Math.max(0, n - 1); if (!n) hide(); }
+
+  // ---- 最初の「読み込み中…」を、画面の形のプレースホルダーに ----
+  var LOADER = '<div class="jm-load" role="status" aria-live="polite"><div class="jm-st"><span>読み込み中…<span class="jm-sub">サーバーの準備に数秒かかることがあります</span></span></div>'
+    + '<div class="jm-sk t"></div><div class="jm-sk c"></div><div class="jm-sk c"></div><div class="jm-sk c"></div></div>';
+  function upgrade(root) {
+    var els = root.querySelectorAll ? root.querySelectorAll(".center.muted") : [];
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (/^\s*読み込み中…?\s*$/.test(el.textContent)) {
+        var w = document.createElement("div"); w.innerHTML = LOADER; var ld = w.firstChild;
+        el.replaceWith(ld); setTimeout(function () { ld.classList.add("slow"); }, 2500);
+      }
+    }
+  }
+
+  // ---- 画面が切り替わったときだけ、中身をふわっと出す（同じ画面の更新では動かさない） ----
+  var sig = null, queued = false;
+  function signature(app) {
+    var a = app.querySelector("nav .active, nav button.on, .tabs .on, .tabs .active");
+    var h = app.querySelector(".topbar h1, .crumb, .pagehead h1, h1");
+    return [location.hash, location.search, app.querySelector(".jm-load") ? "L" : "", app.querySelector(".login") ? "G" : "",
+      a ? a.textContent : "", h ? h.textContent.slice(0, 60) : ""].join("|");
+  }
+  function check() {
+    queued = false;
+    var app = document.getElementById("app"); if (!app) return;
+    upgrade(app);
+    var s = signature(app);
+    if (s === sig) return;
+    var first = sig === null; sig = s;
+    if (first && app.querySelector(".jm-load")) return;
+    var target = app.querySelector("main, .pmain") || app.firstElementChild;
+    if (!target || target.classList.contains("jm-load")) return;
+    target.classList.remove("jm-in"); void target.offsetWidth; target.classList.add("jm-in");
+    setTimeout(function () { target.classList.remove("jm-in"); }, 700);
+  }
+  function start() {
+    var app = document.getElementById("app"); if (!app) return;
+    check();
+    new MutationObserver(function () { if (!queued) { queued = true; requestAnimationFrame(check); } }).observe(app, { childList: true, subtree: true });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+
+  // ---- ?open=ID で開いたら、画面の準備ができたところでその項目を開く（ポータルの検索から来たとき） ----
+  var openId = new URLSearchParams(location.search).get("open");
+  if (openId) {
+    var tries = 0, ti = setInterval(function () {
+      if (++tries > 200) return clearInterval(ti);
+      if (window.App && typeof App.open === "function" && document.querySelector(".shell")) {
+        clearInterval(ti);
+        setTimeout(function () { try { App.open(openId); } catch (e) {} history.replaceState(null, "", location.pathname + location.hash); }, 250);
+      }
+    }, 100);
+  }
+})();
+</script>
+<!-- /jichi-motion -->
+<script>
+/* ===== 自治会アプリ 共通の使い勝手（全アプリ共通・ビルド時に埋め込み） =====
+ * 1. 削除・送信の取り消し（数秒待ってからサーバーへ送る）
+ * 2. 入力の一時保存のお知らせ
+ * 3. 不具合の報告
+ * 4. はじめての人向けの案内
+ * 5. 小さな「読み込み中…」を形のプレースホルダーに
+ * 6. スマホでは下にタブバー（CSS）
+ */
+(function () {
+  "use strict";
+  var seg = location.pathname.split("/").filter(Boolean);
+  var APP = (seg[seg.length - 1] === "index.html" ? seg[seg.length - 2] : seg[seg.length - 1]) || "";
+  APP = APP.toLowerCase();
+  var NAME = { ringi: "HANKO", tane: "TANE", utsusu: "UTSUSU", fumi: "FUMI", shirase: "SHIRASE", tsudoi: "TSUDOI", tsunagu: "TSUNAGU", shiori: "SHIORI", soroban: "SOROBAN", kagi: "KAGI", tobira: "TOBIRA" }[APP] || APP.toUpperCase();
+  var REPORT_TO = "30l0044@ngu.ac.jp";               // 不具合報告の宛先（ビルド時に差し込む。未設定なら宛先なしでメールを開く）
+  if (/^__/.test(REPORT_TO)) REPORT_TO = "";
+  var PUBLIC = /[?&](s|p|ci)=/.test(location.search);   // 外部の方の画面（署名・回答・受付）
+  var LS = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+
+  // ---------- 共通の見た目 ----------
+  var css = "" +
+    ".ux-undo{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10050;display:flex;align-items:center;gap:12px;background:#1B2540;color:#fff;padding:10px 10px 10px 18px;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.28);font-size:14px;max-width:calc(100vw - 24px);overflow:hidden}" +
+    ".ux-undo i{position:absolute;left:0;bottom:0;height:3px;background:#F4C95D;width:100%;transform-origin:left;animation:ux-cd var(--t) linear forwards}" +
+    "@keyframes ux-cd{to{transform:scaleX(0)}}" +
+    ".ux-undo button{all:unset;cursor:pointer;padding:7px 12px;border-radius:9px;font-weight:700;font-size:13.5px;white-space:nowrap}" +
+    ".ux-undo .u{background:#F4C95D;color:#1B2540}.ux-undo .n{color:#C9D1E6}" +
+    ".ux-undo button:focus-visible{outline:2px solid #fff;outline-offset:2px}" +
+    ".ux-saved{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;background:rgba(27,37,64,.86);color:#fff;font-size:12px;padding:5px 11px;border-radius:999px;opacity:0;transition:opacity .25s;pointer-events:none}" +
+    ".ux-saved.on{opacity:1}" +
+    ".ux-rep{all:unset;cursor:pointer;font-size:12px;text-decoration:underline;text-underline-offset:3px;opacity:.85;margin-top:6px;display:inline-block}" +
+    ".side .me .ux-rep{display:block;margin-top:8px}" +
+    ".ux-foot{display:none;justify-content:center;gap:8px;margin-top:22px}@media (max-width:860px){.ux-foot{display:flex}}" +
+    ".ux-rep3{display:none;margin:0;width:fit-content;text-align:center;background:rgba(255,255,255,.96);color:#4A5470;padding:6px 14px;border-radius:999px;opacity:1}" +
+    "@media (prefers-color-scheme:dark){.ux-rep3{background:rgba(26,32,43,.9);color:#BAC2D3}}" +
+    "@media (max-width:860px){.topbar{flex-wrap:wrap;row-gap:10px}.topbar h1{white-space:nowrap;flex:1 1 100%}.topbar .inline{flex:1 1 100%;justify-content:flex-start !important}}" +
+    "@media (max-width:860px){.ux-rep3{display:block}}" +
+    ".ux-ov{position:fixed;inset:0;z-index:10060;background:rgba(15,20,32,.45);display:grid;place-items:center;padding:16px}" +
+    ".ux-box{background:var(--surface,#fff);color:var(--ink,#1B2540);border-radius:18px;max-width:520px;width:100%;padding:22px 22px 18px;box-shadow:0 24px 60px rgba(0,0,0,.3);max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box}" +
+    ".ux-box h2{margin:0 0 6px;font-size:18px}.ux-box p{margin:0 0 10px;font-size:13.5px;line-height:1.7;color:var(--ink-2,#4A5470)}" +
+    ".ux-box textarea{width:100%;min-height:96px;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid var(--line-2,#CDD3DE);font:inherit;font-size:14px;background:var(--surface,#fff);color:var(--ink,#1B2540)}" +
+    ".ux-box pre{white-space:pre-wrap;word-break:break-all;font-size:11.5px;background:var(--sunken,#EEF1F5);border-radius:10px;padding:10px 12px;margin:10px 0;max-height:140px;overflow:auto;color:var(--ink-2,#4A5470)}" +
+    ".ux-acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}" +
+    ".ux-acts button,.ux-acts a{all:unset;cursor:pointer;padding:9px 16px;border-radius:10px;font-size:14px;font-weight:600;border:1px solid var(--line-2,#CDD3DE);text-align:center}" +
+    ".ux-acts .p{background:var(--ai,#2F4F9A);border-color:var(--ai,#2F4F9A);color:#fff}" +
+    ".ux-acts button:focus-visible,.ux-acts a:focus-visible{outline:2px solid var(--ai,#2F4F9A);outline-offset:2px}" +
+    ".ux-steps{display:grid;gap:10px;margin:12px 0 4px}.ux-steps div{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:12px;background:var(--sunken,#EEF1F5)}" +
+    ".ux-steps b{display:block;font-size:14.5px;margin-bottom:2px;color:var(--ink,#1B2540)}.ux-steps span{font-size:13px;line-height:1.6;color:var(--ink-2,#4A5470)}" +
+    ".ux-steps em{flex:none;font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--ai,#2F4F9A);color:#fff;font-weight:700;font-size:13px}" +
+    ".ux-intro{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:0 0 14px;border-radius:14px;background:var(--surface,#fff);border:1px solid var(--line,#E1E5EC);box-shadow:0 2px 10px rgba(0,0,0,.05);font-size:13.5px;color:var(--ink,#1B2540)}" +
+    ".ux-intro span{flex:1;line-height:1.6}.ux-intro a{font-weight:700;color:var(--ai,#2F4F9A);white-space:nowrap}" +
+    ".ux-intro button{all:unset;cursor:pointer;color:var(--muted,#7A8297);font-size:18px;line-height:1;padding:2px 6px;border-radius:6px}" +
+    ".ux-shim{color:transparent !important;display:block;min-height:14px;width:min(320px,70%);border-radius:7px;background:linear-gradient(90deg,var(--sunken,#EEF1F5) 25%,var(--line,#E1E5EC) 50%,var(--sunken,#EEF1F5) 75%) !important;background-size:200% 100% !important;animation:ux-sh 1.3s ease-in-out infinite;user-select:none}" +
+    ".ux-shim.inl{display:inline-block;width:120px;vertical-align:middle}" +
+    "@keyframes ux-sh{0%{background-position:100% 0}100%{background-position:-100% 0}}" +
+    "@media (prefers-reduced-motion:reduce){.ux-shim{animation:none}.ux-undo i{animation:none}}" +
+    /* スマホでは、各アプリの切り替えボタンを画面の下に並べる */
+    "@media (max-width:860px){" +
+    ".shell .side nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;flex-direction:row;gap:4px;overflow-x:auto;padding:7px 8px calc(7px + env(safe-area-inset-bottom));margin:0;background:rgba(255,255,255,.97);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line,#E1E5EC);box-shadow:0 -6px 18px rgba(0,0,0,.08);scrollbar-width:none}" +
+    ".shell .side nav::-webkit-scrollbar{display:none}" +
+    ".shell .side nav button,.shell .side nav a{flex:1 0 auto;min-width:68px;justify-content:center;text-align:center;color:var(--ink-2,#4A5470) !important;background:transparent !important;font-size:12.5px;padding:10px 10px !important;border-radius:10px;white-space:nowrap}" +
+    ".shell .side nav button.active,.shell .side nav a.active{background:var(--ai-soft,#E8EEF9) !important;color:var(--ai,#2F4F9A) !important;font-weight:700}" +
+    ".shell{padding-bottom:calc(66px + env(safe-area-inset-bottom))}" +
+    ".sticky-bar{bottom:calc(60px + env(safe-area-inset-bottom)) !important}" +
+    ".toast,#toast,.ux-saved{bottom:calc(80px + env(safe-area-inset-bottom)) !important}" +
+    ".ux-undo{bottom:calc(76px + env(safe-area-inset-bottom))}" +
+    "}" +
+    "@media (max-width:860px) and (prefers-color-scheme:dark){.shell .side nav{background:rgba(26,32,43,.97);border-top-color:#2B3342}}";
+  css += ":where(button,a,[tabindex],summary,input[type=checkbox],input[type=radio]):focus-visible{outline:2px solid var(--ai,#2F4F9A);outline-offset:2px}" +
+    ".ux-skip{position:fixed;left:12px;top:-60px;z-index:10080;background:#1B2540;color:#fff;padding:10px 16px;border-radius:10px;font-weight:700;text-decoration:none}.ux-skip:focus{top:12px}";
+  var st = document.createElement("style"); st.textContent = css; (document.head || document.documentElement).appendChild(st);
+
+  // ---------- 最近のエラーを覚えておく（報告に添える） ----------
+  var ERR = [];
+  function note(kind, msg) { ERR.push({ at: new Date().toLocaleTimeString("ja-JP"), kind: kind, msg: String(msg || "").slice(0, 300) }); if (ERR.length > 8) ERR.shift(); ERR.last = Date.now(); }
+  window.addEventListener("error", function (e) { note("画面", e.message); });
+  window.addEventListener("unhandledrejection", function (e) { if (e.reason && e.reason.uxUndo) return; note("画面", e.reason && (e.reason.message || e.reason)); });
+
+  // ---------- 1. 削除・送信の取り消し ----------
+  var UNDO = { "delete": "削除", del: "削除", delShoot: "削除", ckDel: "削除", tplDel: "削除", delUser: "削除", delegDel: "取り消し", send: "送信", remind: "送信", revoke: "取り消し", cancel: "取り消し", "void": "取り消し" };
+  var WAIT = 5;
+  function undoWait(label) {
+    return new Promise(function (ok, ng) {
+      var old = document.querySelector(".ux-undo"); if (old) old.remove();
+      var el = document.createElement("div"); el.className = "ux-undo"; el.setAttribute("role", "status"); el.style.setProperty("--t", WAIT + "s");
+      el.innerHTML = "<span>" + WAIT + "秒後に" + label + "します</span><button class=\"u\" type=\"button\">取り消す</button><button class=\"n\" type=\"button\">今すぐ</button><i></i>";
+      document.body.appendChild(el);
+      var left = WAIT, sp = el.querySelector("span");
+      var iv = setInterval(function () { left--; if (left > 0) sp.textContent = left + "秒後に" + label + "します"; }, 1000);
+      var to = setTimeout(go, WAIT * 1000);
+      function end() { clearInterval(iv); clearTimeout(to); el.remove(); document.removeEventListener("keydown", key, true); }
+      function go() { end(); ok(); }
+      function key(e) { if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); stop(); } }
+      function stop() { end(); var x = new Error(label + "を取り消しました"); x.uxUndo = true; ng(x); }
+      el.querySelector(".u").onclick = stop; el.querySelector(".n").onclick = go;
+      document.addEventListener("keydown", key, true);
+      setTimeout(function () { el.querySelector(".u").focus(); }, 0);
+    });
+  }
+  var useUndo = !PUBLIC && APP !== "kagi" && APP !== "tobira";
+  var _fetch = window.fetch;
+  window.fetch = function (url, opt) {
+    var u = String(url && url.url || url || "");
+    var isApi = /script\.google(usercontent)?\.com/.test(u) && opt && typeof opt.body === "string";
+    var act = null;
+    if (isApi) { try { act = JSON.parse(opt.body).action; } catch (e) {} }
+    var self = this, args = arguments;
+    var run = function () {
+      return _fetch.apply(self, args).then(function (res) {
+        if (isApi) res.clone().json().then(function (j) { if (j && j.ok === false && j.error) note(act || "通信", j.error); }).catch(function () {});
+        return res;
+      }, function (e) { note(act || "通信", "通信できませんでした（" + (e && e.message || e) + "）"); throw e; });
+    };
+    if (useUndo && act && UNDO[act]) return undoWait(UNDO[act]).then(run);
+    return run();
+  };
+
+  // ---------- 2. 一時保存のお知らせ ----------
+  var savedEl = null, savedT = null, savedLast = 0;
+  try {
+    var _set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) {
+      _set.apply(this, arguments);
+      if (this === window.localStorage && /^draft_/.test(k) && Date.now() - savedLast > 8000 && document.body) {
+        savedLast = Date.now();
+        if (!savedEl) { savedEl = document.createElement("div"); savedEl.className = "ux-saved"; savedEl.setAttribute("aria-hidden", "true"); document.body.appendChild(savedEl); }
+        var t = new Date(); savedEl.textContent = "✓ この端末に一時保存しました " + t.getHours() + ":" + String(t.getMinutes()).padStart(2, "0");
+        savedEl.classList.add("on"); clearTimeout(savedT); savedT = setTimeout(function () { savedEl.classList.remove("on"); }, 1800);
+      }
+    };
+  } catch (e) {}
+
+  // ---------- 3. 不具合の報告 ----------
+  function report() {
+    var info = [
+      "アプリ：" + NAME,
+      "画面：" + location.pathname + (location.hash || "") + (location.search ? "（" + Array.from(new URLSearchParams(location.search).keys()).join("・") + "）" : ""),
+      "日時：" + new Date().toLocaleString("ja-JP"),
+      "画面の大きさ：" + innerWidth + "×" + innerHeight + (matchMedia("(prefers-color-scheme: dark)").matches ? "（ダーク）" : ""),
+      "ブラウザ：" + navigator.userAgent,
+      "最近のエラー：" + (ERR.length ? "\n" + ERR.map(function (x) { return "  " + x.at + " [" + x.kind + "] " + x.msg; }).join("\n") : "なし")
+    ].join("\n");
+    var ov = document.createElement("div"); ov.className = "ux-ov";
+    ov.innerHTML = "<div class=\"ux-box\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"ux-rt\"><h2 id=\"ux-rt\">不具合を報告する</h2>" +
+      "<p>うまく動かなかったときの様子を書いてください。下の情報（どの画面か・最近のエラー）も一緒に送られ、原因を調べるのに使います。</p>" +
+      "<textarea id=\"ux-rq\" placeholder=\"例：企画書の「提出する」を押したら、エラーが出て進めなかった\"></textarea><pre>" + esc(info) + "</pre>" +
+      "<div class=\"ux-acts\"><button type=\"button\" data-x>やめる</button><button type=\"button\" data-c>内容をコピー</button><a class=\"p\" data-m href=\"#\">メールで送る</a></div></div>";
+    document.body.appendChild(ov);
+    var close = function () { ov.remove(); document.removeEventListener("keydown", k); };
+    var k = function (e) { if (e.key === "Escape") close(); };
+    document.addEventListener("keydown", k);
+    ov.addEventListener("click", function (e) { if (e.target === ov) close(); });
+    ov.querySelector("[data-x]").onclick = close;
+    var body = function () { return "【どうなったか】\n" + (ov.querySelector("#ux-rq").value || "（未記入）") + "\n\n【画面の情報】\n" + info; };
+    var cb = ov.querySelector("[data-c]");
+    cb.onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(body()) : Promise.reject()).then(function () { cb.textContent = "コピーしました"; }).catch(function () { prompt("この内容をコピーしてください", body()); }); };
+    ov.querySelector("[data-m]").onclick = function (e) { e.preventDefault(); location.href = "mailto:" + REPORT_TO + "?subject=" + encodeURIComponent("【不具合の報告】" + NAME) + "&body=" + encodeURIComponent(body()); close(); };
+    setTimeout(function () { ov.querySelector("#ux-rq").focus(); }, 0);
+  }
+  window.UXReport = report;
+
+  // ---------- 4. はじめての人向けの案内 ----------
+  var MANUAL = { ringi: "e85548f3", tane: "caf5d816", utsusu: "f95c08f0", shirase: "6bc537bf", tsudoi: "67b2345d", tsunagu: "552fd4e9", fumi: "17bdd791", soroban: "5e007b92", shiori: "5afffe9c" };
+  function intro(main) {
+    if (!MANUAL[APP] || main.querySelector(".ux-intro")) return;
+    var k = "ux_intro_" + APP, n = Number(LS.get(k) || 0);
+    if (n < 0 || n >= 6) return;
+    if (!intro.counted) { intro.counted = true; LS.set(k, String(n + 1)); }
+    var el = document.createElement("div"); el.className = "ux-intro";
+    el.innerHTML = "<span>はじめて使う方へ：" + NAME + " の使い方は、引き継ぎ資料（SHIORI）にまとめてあります。</span><a href=\"../shiori/#/p/" + MANUAL[APP] + "\" target=\"_blank\" rel=\"noopener\">使い方を見る</a><button type=\"button\" aria-label=\"この案内を閉じる\">×</button>";
+    el.querySelector("button").onclick = function () { LS.set(k, "-1"); el.remove(); };
+    main.prepend(el);
+  }
+  function welcome() {
+    if (APP !== "tobira" || LS.get("ux_welcome") || !document.querySelector(".ptop .hello")) return;
+    LS.set("ux_welcome", "1");
+    var ov = document.createElement("div"); ov.className = "ux-ov";
+    ov.innerHTML = "<div class=\"ux-box\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"ux-wt\"><h2 id=\"ux-wt\">ようこそ、自治会アプリへ</h2><p>はじめに、3つだけ覚えておいてください。</p><div class=\"ux-steps\">" +
+      "<div><em>1</em><span><b>ここ（TOBIRA）が入口です</b>自治会のアプリはすべてここから開けます。一度ログインすれば、ほかのアプリにもそのまま入れます。</span></div>" +
+      "<div><em>2</em><span><b>「あなたがやること」を見てください</b>承認・回答・下書きなど、あなたの対応を待っているものがまとめて出ます。</span></div>" +
+      "<div><em>3</em><span><b>困ったら SHIORI と「不具合を報告」</b>使い方は引き継ぎ資料（SHIORI）に。うまく動かないときは、画面の「不具合を報告」から知らせてください。</span></div>" +
+      "</div><div class=\"ux-acts\"><a href=\"../shiori/#/p/2743ed7e\" target=\"_blank\" rel=\"noopener\">使い方を読む</a><button type=\"button\" class=\"p\" data-x>はじめる</button></div></div>";
+    document.body.appendChild(ov);
+    var close = function () { ov.remove(); };
+    ov.querySelector("[data-x]").onclick = close; ov.addEventListener("click", function (e) { if (e.target === ov) close(); });
+    setTimeout(function () { ov.querySelector("[data-x]").focus(); }, 0);
+  }
+
+  // ---------- 5. 小さな「読み込み中…」を形のプレースホルダーに ----------
+  function shim(root) {
+    var els = root.querySelectorAll(".muted, .relc, .ft span");
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.classList.contains("ux-shim") || el.classList.contains("center") || el.children.length) continue;
+      var t = el.textContent.trim();
+      if (t === "読み込み中…" || t === "確認中…") { el.classList.add("ux-shim"); if (el.tagName === "SPAN") el.classList.add("inl"); el.setAttribute("aria-label", t); }
+    }
+  }
+
+
+  // ---------- 6. 表示の設定（文字の大きさ・一覧の表示）… すべてのアプリで共通 ----------
+  var FONT = { s: 0.92, m: 1, l: 1.12, xl: 1.25 }, FONTN = { s: "小", m: "標準", l: "大", xl: "特大" };
+  function applyView() {
+    var f = LS.get("ux_font") || "m"; document.documentElement.style.zoom = FONT[f] || 1;
+    document.documentElement.classList.toggle("ux-list", LS.get("ux_list") === "list");
+  }
+  applyView();
+  window.addEventListener("storage", function (e) { if (e.key === "ux_font" || e.key === "ux_list") applyView(); });
+  function viewMenu() {
+    var ov = document.createElement("div"); ov.className = "ux-ov";
+    var seg = function (name, opts, cur) { return "<div class=\"ux-seg\" role=\"radiogroup\" aria-label=\"" + name + "\">" + opts.map(function (o) { return "<button type=\"button\" role=\"radio\" aria-checked=\"" + (o[0] === cur) + "\" data-v=\"" + o[0] + "\">" + o[1] + "</button>"; }).join("") + "</div>"; };
+    var draw = function () {
+      ov.innerHTML = "<div class=\"ux-box\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"ux-vt\"><h2 id=\"ux-vt\">表示の設定</h2><p>この端末の、すべての自治会アプリに反映されます。</p>" +
+        "<div class=\"ux-vrow\"><b>文字の大きさ</b>" + seg("文字の大きさ", [["s", "小"], ["m", "標準"], ["l", "大"], ["xl", "特大"]], LS.get("ux_font") || "m").replace("ux-seg", "ux-seg f") + "</div>" +
+        "<div class=\"ux-vrow\"><b>一覧の表示</b>" + seg("一覧の表示", [["card", "ゆったり"], ["list", "詰めて表示"]], LS.get("ux_list") === "list" ? "list" : "card").replace("ux-seg", "ux-seg l") + "</div>" +
+        "<p style=\"font-size:12.5px;margin-top:12px\">「詰めて表示」にすると、表の行の間隔が狭くなり、カードで並ぶ一覧（予定・アプリなど）が1行ずつのリストになります。</p>" +
+        "<div class=\"ux-acts\"><button type=\"button\" class=\"p\" data-x>閉じる</button></div></div>";
+      ov.querySelectorAll(".ux-seg.f button").forEach(function (b) { b.onclick = function () { LS.set("ux_font", b.dataset.v); applyView(); draw(); }; });
+      ov.querySelectorAll(".ux-seg.l button").forEach(function (b) { b.onclick = function () { LS.set("ux_list", b.dataset.v); applyView(); draw(); }; });
+      ov.querySelector("[data-x]").onclick = close;
+    };
+    var close = function () { ov.remove(); document.removeEventListener("keydown", k); };
+    var k = function (e) { if (e.key === "Escape") close(); };
+    document.addEventListener("keydown", k); ov.addEventListener("click", function (e) { if (e.target === ov) close(); });
+    draw(); document.body.appendChild(ov); setTimeout(function () { var b = ov.querySelector("[aria-checked=true]"); if (b) b.focus(); }, 0);
+  }
+  window.UXView = viewMenu;
+  st.textContent += ".ux-vrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line,#E1E5EC);flex-wrap:wrap}.ux-vrow b{font-size:14px}" +
+    ".ux-seg{display:inline-flex;border:1px solid var(--line-2,#CDD3DE);border-radius:10px;overflow:hidden}.ux-seg button{all:unset;cursor:pointer;padding:7px 14px;font-size:13.5px;color:var(--ink-2,#4A5470)}" +
+    ".ux-seg button+button{border-left:1px solid var(--line-2,#CDD3DE)}.ux-seg button[aria-checked=true]{background:var(--ai,#2F4F9A);color:#fff;font-weight:700}.ux-seg button:focus-visible{outline:2px solid var(--ai,#2F4F9A);outline-offset:-2px}" +
+    /* 詰めて表示 */
+    ".ux-list table td,.ux-list table th{padding-top:6px !important;padding-bottom:6px !important}.ux-list .card{padding-top:14px;padding-bottom:14px}" +
+    ".ux-list .evs{grid-template-columns:1fr !important;gap:6px !important}.ux-list .ev{flex-direction:row !important;align-items:center;flex-wrap:wrap;gap:4px 14px !important;padding:10px 16px !important}.ux-list .ev .f{margin:0 0 0 auto !important;padding:0 !important}" +
+    ".ux-list .apps{grid-template-columns:1fr !important;gap:8px !important}.ux-list .appc{padding:12px 16px !important}.ux-list .appc .tx{display:none}.ux-list .appc .ft{margin-top:6px !important;padding-top:6px !important}" +
+    ".ux-list .plist>*{padding-top:8px !important;padding-bottom:8px !important}" +
+    /* キーボードの案内 */
+    ".ux-keys{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:10px 0;font-size:13.5px;align-items:center}.ux-keys kbd{font:600 12.5px ui-monospace,Menlo,Consolas,monospace;padding:3px 8px;border:1px solid var(--line-2,#CDD3DE);border-bottom-width:2px;border-radius:6px;background:var(--sunken,#EEF1F5);color:var(--ink,#1B2540);justify-self:start}";
+
+  // ---------- 7. キーボード操作 ----------
+  function typing(e) { var t = e.target; return t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)); }
+  function vis(el) { return el && el.offsetParent !== null && !el.disabled; }
+  function navBtns() { return Array.prototype.filter.call(document.querySelectorAll(".side nav button, .side nav a"), vis).filter(function (b) { return !/を開く$/.test(b.textContent.trim()); }); }
+  function findBtn(re, scope) { return Array.prototype.find.call(document.querySelectorAll(scope || "main button, main a.btn, .topbar button, .topbar a.btn, .side nav button"), function (b) { return vis(b) && re.test(b.textContent.replace(/\s+/g, "")); }); }
+  function keyHelp() {
+    var ov = document.createElement("div"); ov.className = "ux-ov";
+    var n = navBtns().slice(0, 9).map(function (b, i) { return "<kbd>" + (i + 1) + "</kbd><span>" + esc(b.textContent.replace(/\d+$/, "").trim()) + "</span>"; }).join("");
+    ov.innerHTML = "<div class=\"ux-box\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"ux-kt\"><h2 id=\"ux-kt\">キーボードで操作する</h2><p>文字を入力していないときに使えます。</p><div class=\"ux-keys\">" +
+      "<kbd>/</kbd><span>探す（検索欄へ移動）</span><kbd>N</kbd><span>新しく作る</span><kbd>R</kbd><span>最新にする</span><kbd>P</kbd><span>ポータル（TOBIRA）へ</span><kbd>T</kbd><span>表示の設定（文字の大きさなど）</span><kbd>Esc</kbd><span>閉じる・やめる</span><kbd>?</kbd><span>この案内</span>" + n +
+      "</div><div class=\"ux-acts\"><button type=\"button\" class=\"p\" data-x>閉じる</button></div></div>";
+    var close = function () { ov.remove(); document.removeEventListener("keydown", k); };
+    var k = function (e) { if (e.key === "Escape") close(); };
+    document.addEventListener("keydown", k); ov.addEventListener("click", function (e) { if (e.target === ov) close(); });
+    ov.querySelector("[data-x]").onclick = close; document.body.appendChild(ov); ov.querySelector("[data-x]").focus();
+  }
+  document.addEventListener("keydown", function (e) {
+    if (PUBLIC || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || typing(e)) return;
+    if (document.querySelector(".ux-ov, #modal, .modal, .rov, [role=dialog]:not([hidden])")) return;
+    var k = e.key, go = function (el) { if (el) { e.preventDefault(); el.click(); } };
+    if (k === "/") {
+      var q = Array.prototype.find.call(document.querySelectorAll("input[type=search], input#xq, input[placeholder*='探す'], input[placeholder*='キーワード'], input[placeholder*='検索']"), vis);
+      if (q) { e.preventDefault(); q.focus(); q.select && q.select(); }
+    } else if (k === "?") { e.preventDefault(); keyHelp(); }
+    else if (k === "n" || k === "N") go(findBtn(/^(新規作成|新規申請|新しい|新しく作る)/, ".side nav button") || findBtn(/^[＋+]?(.+を作成|.+を書く|記録する|.+を登録|.+を追加|新規申請する|新しい.+)$/));
+    else if (k === "r" || k === "R") go(findBtn(/^最新にする$/));
+    else if (k === "p" || k === "P") { if (APP !== "tobira") { e.preventDefault(); location.href = "../tobira/"; } }
+    else if (k === "t" || k === "T") { e.preventDefault(); viewMenu(); }
+    else if (/^[1-9]$/.test(k)) go(navBtns()[Number(k) - 1]);
+  });
+
+
+  // ---------- 8. お気に入り・最近見たもの（TOBIRA に並べる） ----------
+  var J = { get: function (k) { try { return JSON.parse(LS.get(k) || "[]") || []; } catch (e) { return []; } }, set: function (k, v) { LS.set(k, JSON.stringify(v)); } };
+  if (!LS.get("jichi_session")) { try { localStorage.removeItem("ux_recent"); } catch (e) {} }   // ログアウトしたら消す
+  var BASE = location.pathname.replace(/[^/]*$/, "");
+  function curTitle() { var h = document.querySelector(".topbar h1, .content h1, main h1"); return h ? h.textContent.trim() : NAME; }
+  function curNav() { var a = document.querySelector(".side nav .active, .side nav button.on"); return a ? a.textContent.replace(/\d+$/, "").trim() : ""; }
+  function favUrl() {
+    if (location.hash && location.hash.length > 2) return BASE + location.hash;
+    var n = curNav(); return BASE + (n ? "?go=" + encodeURIComponent(n) : "");
+  }
+  function favLabel() { var n = curNav(); return NAME + "：" + (location.hash && location.hash.length > 2 ? curTitle() : (n || curTitle())); }
+  function isFav() { var u = favUrl(); return J.get("ux_fav").some(function (f) { return f.url === u; }); }
+  function toggleFav() {
+    var u = favUrl(), list = J.get("ux_fav"), i = list.findIndex(function (f) { return f.url === u; });
+    if (i >= 0) list.splice(i, 1); else list.push({ app: NAME, key: APP, label: favLabel(), url: u, at: Date.now() });
+    J.set("ux_fav", list.slice(-16)); paintFav();
+  }
+  function paintFav() {
+    var b = document.querySelector(".ux-fav"); if (!b) return;
+    var on = isFav(); b.textContent = on ? "★ お気に入り" : "☆ お気に入り"; b.setAttribute("aria-pressed", on);
+    b.title = on ? "TOBIRA のお気に入りから外す" : "この画面を TOBIRA のお気に入りに入れる";
+  }
+  function addRecent(o) {
+    if (!o || !o.id) return;
+    var list = J.get("ux_recent").filter(function (x) { return !(x.key === o.key && x.id === o.id); });
+    list.unshift(o); J.set("ux_recent", list.slice(0, 12));
+  }
+  var OPENQ = { tsudoi: "?e=", shirase: "?n=" };
+  function hookOpen() {
+    if (PUBLIC || !window.App || typeof window.App.open !== "function" || window.App.open.__ux || APP === "tobira" || APP === "kagi") return;
+    var orig = window.App.open;
+    var w = function (id) {
+      var r = orig.apply(this, arguments);
+      setTimeout(function () {
+        var h = document.querySelector("#modal h2, .modal h2, .sheet h2, .detail h2, #modal h1, .modal h1, .rd h2");
+        var t = h ? h.textContent.trim() : "";
+        if (t) addRecent({ key: APP, app: NAME, id: String(id), title: t.slice(0, 80), url: BASE + (OPENQ[APP] || "?open=") + encodeURIComponent(id), at: Date.now() });
+      }, 900);
+      return r;
+    };
+    w.__ux = true; window.App.open = w;
+  }
+  function shioriRecent() {
+    var m = /^#\/p\/([^/?]+)/.exec(location.hash); if (APP !== "shiori" || !m) return;
+    setTimeout(function () { var h = document.querySelector(".paper h1, main h1, .content h1"); if (h) addRecent({ key: APP, app: NAME, id: m[1], title: h.textContent.trim().slice(0, 80), url: BASE + "#/p/" + m[1], at: Date.now() }); }, 900);
+  }
+  window.addEventListener("hashchange", shioriRecent);
+  // ?go=（タブの名前）で、その画面を開く（お気に入りから来たとき）
+  var GO = new URLSearchParams(location.search).get("go");
+  function goTab() {
+    if (!GO) return;
+    var b = Array.prototype.find.call(document.querySelectorAll(".side nav button, .side nav a"), function (x) { return x.textContent.replace(/\d+$/, "").trim() === GO; });
+    if (b) { var g = GO; GO = null; if (!b.classList.contains("active")) b.click(); try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {} }
+  }
+  setTimeout(function () { GO = null; }, 15000);
+
+  // ---------- 9. コメントの「@名前」：入力の手伝い ----------
+  function people() {
+    try { if (typeof S !== "undefined" && S && Array.isArray(S.users)) return S.users.filter(function (u) { return u.type !== "group" && u.name; }).map(function (u) { return u.name; }); } catch (e) {}
+    return [];
+  }
+  var mbox = null;
+  function mentionClose() { if (mbox) { mbox.remove(); mbox = null; } }
+  function mention(ta) {
+    var v = ta.value.slice(0, ta.selectionStart), m = /[@＠]([^\s@＠]*)$/.exec(v);
+    if (!m) return mentionClose();
+    var q = m[1], list = people().filter(function (n) { return n.replace(/\s+/g, "").indexOf(q) >= 0; }).slice(0, 6);
+    if (!list.length) return mentionClose();
+    if (!mbox) { mbox = document.createElement("div"); mbox.className = "ux-men"; mbox.setAttribute("role", "listbox"); document.body.appendChild(mbox); }
+    var r = ta.getBoundingClientRect(); mbox.style.left = (r.left + window.scrollX) + "px"; mbox.style.top = (r.bottom + window.scrollY + 4) + "px";
+    mbox.innerHTML = list.map(function (n, i) { return "<button type=\"button\" role=\"option\" " + (i === 0 ? "aria-selected=\"true\"" : "") + " data-n=\"" + esc(n) + "\">@" + esc(n) + "</button>"; }).join("");
+    mbox.querySelectorAll("button").forEach(function (b) { b.onmousedown = function (e) { e.preventDefault(); pick(ta, b.dataset.n); }; });
+  }
+  function pick(ta, name) {
+    var pos = ta.selectionStart, v = ta.value, before = v.slice(0, pos).replace(/[@＠][^\s@＠]*$/, "@" + name.replace(/\s+/g, "") + " ");
+    ta.value = before + v.slice(pos); ta.selectionStart = ta.selectionEnd = before.length; ta.focus(); mentionClose();
+    ta.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  document.addEventListener("input", function (e) { if (e.target && e.target.id === "c-text") mention(e.target); }, true);
+  document.addEventListener("keydown", function (e) {
+    if (!mbox || !e.target || e.target.id !== "c-text") return;
+    var bs = Array.prototype.slice.call(mbox.querySelectorAll("button")), i = bs.findIndex(function (b) { return b.getAttribute("aria-selected") === "true"; });
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); bs[i].removeAttribute("aria-selected"); i = (i + (e.key === "ArrowDown" ? 1 : bs.length - 1)) % bs.length; bs[i].setAttribute("aria-selected", "true"); }
+    else if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); e.stopPropagation(); pick(e.target, bs[i].dataset.n); }
+    else if (e.key === "Escape") { e.stopPropagation(); mentionClose(); }
+  }, true);
+  document.addEventListener("focusout", function (e) { if (e.target && e.target.id === "c-text") setTimeout(mentionClose, 150); }, true);
+  function mentionHint() {
+    var ta = document.getElementById("c-text"); if (!ta || ta.parentNode.querySelector(".ux-mhint")) return;
+    var h = document.createElement("div"); h.className = "ux-mhint"; h.textContent = "「@名前」と書くと、その人にもメールで知らせます"; ta.insertAdjacentElement("afterend", h);
+  }
+  st.textContent += ".ux-men{position:absolute;z-index:10070;background:var(--surface,#fff);border:1px solid var(--line-2,#CDD3DE);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.18);padding:4px;min-width:160px}" +
+    ".ux-men button{all:unset;display:block;cursor:pointer;padding:7px 12px;border-radius:7px;font-size:14px;color:var(--ink,#1B2540)}.ux-men button[aria-selected=true],.ux-men button:hover{background:var(--ai-soft,#E8EEF9);color:var(--ai,#2F4F9A)}" +
+    ".ux-mhint{font-size:12px;color:var(--muted,#7A8297);margin:4px 2px 0}" +
+    ".ux-fav[aria-pressed=true]{color:#9A5B00 !important;border-color:#E9C46A !important;background:#FFF6DB !important}";
+
+
+  // ---------- 10. 読み上げのための手当て（ラベルのない入力欄・名前のないボタン） ----------
+  var uid = 0;
+  function a11y(root) {
+    root.querySelectorAll("input:not([type=hidden]):not([aria-label]):not([aria-labelledby]), select:not([aria-label]):not([aria-labelledby]), textarea:not([aria-label]):not([aria-labelledby])").forEach(function (i) {
+      if (i.closest("label") || (i.id && root.querySelector("label[for=\"" + i.id + "\"]"))) return;
+      // 直前の <label>（for のないもの）をこの欄に結びつける
+      var p = i.previousElementSibling;
+      while (p && p.tagName !== "LABEL" && !/^(INPUT|SELECT|TEXTAREA)$/.test(p.tagName) && p.tagName !== "BR") p = p.previousElementSibling;
+      if (!p && i.parentElement && i.parentElement.previousElementSibling && i.parentElement.previousElementSibling.tagName === "LABEL") p = i.parentElement.previousElementSibling;
+      if (p && p.tagName === "LABEL" && !p.htmlFor && !p.querySelector("input,select,textarea")) { if (!i.id) i.id = "ux-f" + (++uid); p.htmlFor = i.id; return; }
+      // 表の中の欄は「列の見出し＋行のはじめ」を名前にする
+      var td = i.closest("td");
+      if (td) {
+        var tr = td.parentElement, tbl = td.closest("table"), col = Array.prototype.indexOf.call(tr.children, td);
+        var th = tbl && tbl.querySelector("thead tr") ? tbl.querySelector("thead tr").children[col] : null;
+        var rowName = tr.children[0] && tr.children[0] !== td ? tr.children[0].textContent.trim() : "";
+        var nm = [rowName, th ? th.textContent.trim() : ""].filter(Boolean).join(" ");
+        if (nm) { i.setAttribute("aria-label", nm.slice(0, 60)); return; }
+      }
+      var ph = i.getAttribute("placeholder"); if (ph) { i.setAttribute("aria-label", ph); return; }
+      if (i.tagName === "SELECT" && i.options.length) { var o0 = i.options[i.selectedIndex >= 0 ? i.selectedIndex : 0].text; i.setAttribute("aria-label", /年度/.test(o0) ? "年度" : /月/.test(o0) ? "月" : o0.slice(0, 30)); return; }
+      if (i.title) i.setAttribute("aria-label", i.title);
+    });
+    root.querySelectorAll("button:not([aria-label]), a[href]:not([aria-label])").forEach(function (b) {
+      if (b.textContent.trim()) return;
+      var t = b.title || (b.querySelector("img[alt]") || {}).alt; if (t) b.setAttribute("aria-label", t);
+    });
+  }
+
+  // ---------- 画面が描き直されるたびに ----------
+  function addReportLink() {
+    if (PUBLIC) return;
+    var me = document.querySelector(".side .me");
+    if (me && !me.querySelector(".ux-vset")) { var v = document.createElement("button"); v.className = "ux-rep ux-vset"; v.type = "button"; v.textContent = "表示の設定"; v.onclick = viewMenu; me.appendChild(v); }
+    if (me && !me.querySelector(".ux-brep")) { var b = document.createElement("button"); b.className = "ux-rep ux-brep"; b.type = "button"; b.textContent = "不具合を報告"; b.onclick = report; me.appendChild(b); }
+    var tb2 = document.querySelector(".content .topbar .inline");
+    if (tb2 && APP !== "tobira" && !tb2.querySelector(".ux-fav")) { var fb = document.createElement("button"); fb.className = "btn sm ux-fav"; fb.type = "button"; fb.onclick = toggleFav; tb2.insertBefore(fb, tb2.firstChild); }
+    paintFav();
+    var mn = document.querySelector(".content main");
+    if (mn && !mn.querySelector(":scope > .ux-foot")) { var c = document.createElement("div"); c.className = "ux-foot"; c.innerHTML = "<button type=\"button\" class=\"ux-rep ux-rep3\">表示の設定</button><button type=\"button\" class=\"ux-rep ux-rep3\">不具合を報告</button>"; c.children[0].onclick = viewMenu; c.children[1].onclick = report; mn.appendChild(c); }
+    if (APP === "tobira") {
+      var p = document.querySelector(".pmain > p.muted");
+      if (p && !p.querySelector(".ux-rep")) { var d = document.createElement("span"); d.style.cssText = "display:flex;gap:14px;flex-wrap:wrap;margin-top:6px"; d.innerHTML = "<button type=\"button\" class=\"ux-rep\">表示の設定（文字の大きさなど）</button><button type=\"button\" class=\"ux-rep\">うまく動かないときは：不具合を報告</button><button type=\"button\" class=\"ux-rep\">キーボードで操作する（?）</button>"; d.children[0].onclick = viewMenu; d.children[1].onclick = report; d.children[2].onclick = keyHelp; p.appendChild(d); }
+    }
+  }
+  // エラーが出た直後のお知らせ（トースト）に「報告する」を付ける
+  function toastHook(node) {
+    if (PUBLIC || !ERR.last || Date.now() - ERR.last > 2500) return;
+    if (!(node.classList && (node.classList.contains("toast") || node.id === "toast"))) return;
+    if (/取り消しました/.test(node.textContent) || node.querySelector(".ux-rep")) return;
+    var b = document.createElement("button"); b.className = "ux-rep"; b.type = "button"; b.textContent = "報告する"; b.style.cssText = "margin:0 0 0 10px;color:inherit;pointer-events:auto";
+    b.onclick = function (e) { e.stopPropagation(); report(); }; node.appendChild(b); node.style.pointerEvents = "auto";
+  }
+  var q = false;
+  function tick() {
+    q = false;
+    var app = document.getElementById("app"); if (!app) return;
+    shim(app);
+    a11y(document.body);
+    var mm = app.querySelector("main");
+    if (mm && !document.querySelector(".ux-skip")) { if (!mm.id) mm.id = "ux-main"; mm.setAttribute("tabindex", "-1"); var sk = document.createElement("a"); sk.className = "ux-skip"; sk.href = "#" + mm.id; sk.textContent = "本文へ移動"; sk.onclick = function (e) { e.preventDefault(); var t = document.querySelector("main"); if (t) t.focus(); }; document.body.insertBefore(sk, document.body.firstChild); }
+    addReportLink();
+    hookOpen(); goTab(); mentionHint();
+    var main = app.querySelector(".content main");
+    if (main && !PUBLIC) intro(main);
+    welcome();
+  }
+  function boot() {
+    tick(); shioriRecent();
+    new MutationObserver(function (ms) {
+      for (var i = 0; i < ms.length; i++) for (var j = 0; j < ms[i].addedNodes.length; j++) { var n = ms[i].addedNodes[j]; if (n.nodeType === 1) toastHook(n); }
+      if (!q) { q = true; requestAnimationFrame(tick); }
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+})();
+
+</script>
+</head>
+<body>
+<div id="app"><div class="center muted">読み込み中…</div></div>
+<style>
+.sug{position:absolute;z-index:2000;display:none;background:var(--surface,#fff);border:1px solid var(--line-2,#CDD3DE);border-radius:10px;box-shadow:0 10px 28px rgba(20,30,50,.16);padding:4px;max-height:300px;overflow:auto}
+.sug-i{display:flex;flex-direction:column;gap:0;padding:7px 10px;border-radius:7px;cursor:pointer;line-height:1.35}
+.sug-i b{font-weight:600;font-size:14px;color:var(--ink,#1B2540)}
+.sug-i.on,.sug-i:hover{background:var(--sunken,#EEF1F6)}
+.sug-m{font-size:12px;color:var(--muted,#7A8297);font-weight:400}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.pchip{display:inline-flex;align-items:center;gap:4px;padding:3px 6px 3px 10px;border-radius:999px;background:var(--sunken,#EEF1F6);border:1px solid var(--line,#E1E5EC);font-size:13px;line-height:1.5}
+.pchip button{border:0;background:none;cursor:pointer;color:var(--muted,#7A8297);font-size:15px;line-height:1;padding:0 3px;border-radius:50%}
+.pchip button:hover{color:var(--ink,#1B2540);background:rgba(0,0,0,.06)}
+</style>
+<script>
+// ---------- 自治会メンバーの入力候補（全アプリ共通） ----------
+// 入力欄に data-suggest を付けると、名前・メールの入力に合わせて自治会メンバーの候補を出す。
+//   data-suggest="name"   … 選ぶと氏名を入れる
+//   data-suggest="email"  … 選ぶとメールアドレスを入れる
+//   data-suggest="emails" … 複数行・カンマ区切りの最後の1件を置き換える
+//   data-suggest="pick"   … 選ぶと data-suggest-pick で指定した処理を呼ぶ（あて先の追加など）
+//   data-suggest-src      … 候補の出どころ（Sug.sources のキー。省略時は "all"）
+// 候補は、このアプリのメンバーに加えて、同じ端末で開いたほかの自治会アプリのメンバーも使う。
+const PeopleDir = {
+  KEY: "jichi_people",
+  load() { try { return JSON.parse(localStorage.getItem(this.KEY) || "{}") || {}; } catch (e) { return {}; } },
+  remember(list) {
+    try {
+      const d = this.load(); let changed = false;
+      (list || []).forEach(p => {
+        if (!p || !p.email || !/@/.test(p.email) || p.type === "group") return;
+        const e = String(p.email).trim().toLowerCase(), n = String(p.name || (d[e] && d[e].name) || "");
+        if (!d[e] || d[e].name !== n) { d[e] = { name: n }; changed = true; }
+      });
+      if (changed) localStorage.setItem(this.KEY, JSON.stringify(d));
+    } catch (e) {}
+  },
+  all(extra) {
+    const d = this.load();
+    (extra || []).forEach(p => { if (p && p.email && p.type !== "group") { const e = String(p.email).toLowerCase(); d[e] = { name: p.name || (d[e] && d[e].name) || "" }; } });
+    return Object.keys(d).map(email => ({ email, name: d[email].name || "" }));
+  }
+};
+const Sug = {
+  sources: { all: () => PeopleDir.all() },
+  onPick: {},
+  box: null, input: null, items: [], idx: 0, mute: false,
+  norm: s => String(s || "").normalize("NFKC").toLowerCase().replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/\s+/g, ""),
+  term(el) {
+    if (el.dataset.suggest !== "emails") return el.value;
+    const v = el.value.slice(0, el.selectionStart ?? el.value.length);
+    return v.split(/[\n,、;；\s]/).pop();
+  },
+  find(q, el) {
+    q = this.norm(q); if (!q) return [];
+    const known = PeopleDir.load();   // 名前が未登録の人は、ほかのアプリで分かっている名前を使う
+    const src = (this.sources[el.dataset.suggestSrc || "all"] || this.sources.all)().map(p => p && !p.name && p.sub === undefined && known[p.email] && known[p.email].name ? Object.assign({}, p, { name: known[p.email].name }) : p);
+    const seen = {}, out = [];
+    src.forEach(p => {
+      if (!p || !p.email || seen[p.email]) return; seen[p.email] = 1;
+      const n = this.norm(p.name + " " + (p.kana || "")), e = p.sub === undefined ? String(p.email).toLowerCase() : this.norm(p.sub), i = n.indexOf(q), j = e.indexOf(q);
+      if (i < 0 && j < 0) return;
+      out.push([i === 0 || j === 0 ? 0 : 1, p]);
+    });
+    return out.sort((a, b) => a[0] - b[0] || (a[1].name || a[1].email).localeCompare(b[1].name || b[1].email, "ja")).slice(0, 8).map(x => x[1]);
+  },
+  update(el) {
+    this.input = el; this.items = this.find(this.term(el), el); this.idx = 0;
+    if (!this.items.length) return this.hide();
+    if (!this.box) {
+      this.box = document.createElement("div"); this.box.className = "sug"; this.box.setAttribute("role", "listbox");
+      this.box.addEventListener("mousedown", e => { const li = e.target.closest("[data-i]"); if (li) { e.preventDefault(); this.choose(Number(li.dataset.i)); } });
+      document.body.appendChild(this.box);
+    }
+    const h = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    this.box.innerHTML = this.items.map((p, i) => `<div class="sug-i${i === this.idx ? " on" : ""}" role="option" data-i="${i}"><b>${p.name ? h(p.name) : `<span class="sug-m">（名前未登録）</span>`}</b><span class="sug-m">${h(p.sub === undefined ? p.email : p.sub)}</span></div>`).join("");
+    const r = el.getBoundingClientRect();
+    Object.assign(this.box.style, { left: r.left + window.scrollX + "px", top: r.bottom + window.scrollY + 4 + "px", width: Math.max(r.width, 240) + "px", display: "block" });
+  },
+  paint() { if (this.box) [...this.box.children].forEach((c, i) => c.classList.toggle("on", i === this.idx)); },
+  hide() { if (this.box) this.box.style.display = "none"; this.items = []; },
+  choose(i) {
+    const p = this.items[i], el = this.input; if (!p || !el) return;
+    const m = el.dataset.suggest;
+    this.mute = true;
+    if (m === "name") el.value = p.name || p.email;
+    else if (m === "email") el.value = p.email;
+    else if (m === "emails") {
+      const pos = el.selectionStart ?? el.value.length, before = el.value.slice(0, pos), after = el.value.slice(pos);
+      const t = before.split(/[\n,、;；\s]/).pop();
+      el.value = before.slice(0, before.length - t.length) + p.email + (after.startsWith("\n") ? "" : "\n") + after;
+    } else el.value = "";
+    if (m !== "pick") el.dispatchEvent(new Event("input", { bubbles: true }));
+    this.mute = false;
+    this.hide();
+    const fn = this.onPick[el.dataset.suggestPick];
+    if (fn) fn(p, el); else el.focus();
+  }
+};
+document.addEventListener("input", e => { const el = e.target; if (el && el.dataset && el.dataset.suggest && !Sug.mute) Sug.update(el); });
+document.addEventListener("focusin", e => { const el = e.target; if (el && el.dataset && el.dataset.suggest && el.value) Sug.update(el); });
+document.addEventListener("focusout", e => { if (e.target === Sug.input) setTimeout(() => Sug.hide(), 120); });
+document.addEventListener("keydown", e => {
+  if (!Sug.items.length || e.target !== Sug.input || e.isComposing) return;
+  if (e.key === "ArrowDown") { Sug.idx = (Sug.idx + 1) % Sug.items.length; Sug.paint(); e.preventDefault(); }
+  else if (e.key === "ArrowUp") { Sug.idx = (Sug.idx - 1 + Sug.items.length) % Sug.items.length; Sug.paint(); e.preventDefault(); }
+  else if (e.key === "Enter" || e.key === "Tab") { Sug.choose(Sug.idx); e.preventDefault(); }
+  else if (e.key === "Escape") Sug.hide();
+}, true);
+window.addEventListener("resize", () => Sug.hide());
+document.addEventListener("scroll", e => { if (Sug.box && e.target !== Sug.box) Sug.hide(); }, true);
+
+// ===================== 設定 =====================
+const CLIENT_ID = "751643991085-c1pqpijii6r6lf5pmvkdvttu4s6r8ek5.apps.googleusercontent.com";
+const API_URL   = "https://script.google.com/macros/s/AKfycbx9FrmK-n5D2CJDqUVmUg1Lrrye_h2iMiUwgmRF92Xzjp08z9lTTGVUSv-my2DKjQwVHw/exec";
+const MAX_FILES = 10, MAX_BYTES = 1024 * 1024 * 1024;
+// ================================================
+
+const $app = document.getElementById("app");
+// ---------- 前回の画面をすぐ表示・作成途中の一時保存（自治会アプリ共通） ----------
+// 開いた瞬間は前回の内容（この端末に保存）で画面を出し、裏で最新を取り直す。ログアウトすると消える。
+const FAST = { app: "shirase", key: "notices", cached: null, refreshing: null, quiet: false, restored: false };
+const sessEmail = () => { try { const b = localStorage.getItem("jichi_session").split(".")[0]; return JSON.parse(decodeURIComponent(escape(atob(b.replace(/-/g, "+").replace(/_/g, "/"))))).e; } catch { return null; } };
+const _fetch = window.fetch.bind(window);
+window.fetch = async (url, opt) => {
+  if (url === API_URL && FAST.cached) {
+    let a = null; try { a = JSON.parse(opt.body).action; } catch {}
+    if (a === "list") { const j = FAST.cached; FAST.cached = null; return { json: async () => j }; }
+  }
+  let act = null; try { act = JSON.parse(opt.body).action; } catch {}
+  const res = await _fetch(url, opt);
+  if (url === API_URL && !/^(file|fileChunk|uploadStart|pub|sign|verify|listYear)/.test(act || "")) res.clone().json().then(j => {
+    if (j && j.ok && j.data && j.data.me && j.data[FAST.key]) { try { const c = { ok: true, data: j.data }; localStorage.setItem("cache_" + FAST.app, JSON.stringify({ email: j.data.me.email, at: Date.now(), j: c })); } catch (e) {} }
+  }).catch(() => {});
+  return res;
+};
+function fastBoot() {
+  try { const c = JSON.parse(localStorage.getItem("cache_" + FAST.app) || "null"); if (c && c.email && c.email === sessEmail()) { FAST.cached = c.j; return true; } } catch {}
+  return false;
+}
+async function fastRefresh() {
+  FAST.quiet = true;
+  const pill = document.createElement("div"); pill.className = "toast"; pill.style.cssText = "top:14px;bottom:auto;opacity:.9"; pill.textContent = "最新の情報を確認中…"; document.body.appendChild(pill);
+  try { FAST.refreshing = api("list"); await FAST.refreshing; } catch (e) { if (e) toast(e.message || String(e)); }
+  finally { FAST.quiet = false; FAST.refreshing = null; pill.remove(); }
+  if (S.me && S.tab !== DRAFT.tab) render();
+}
+const clearLocal = () => Object.keys(localStorage).filter(k => /^(cache_|draft_)/.test(k)).forEach(k => localStorage.removeItem(k));
+// 一時保存：作成画面の入力を、この端末に自動で保存する（添付ファイルは除く）
+const draftKey = () => `draft_${FAST.app}_${S.me?.email || ""}`;
+let draftT = null;
+function draftSave() {
+  if (!S.me || S.tab !== DRAFT.tab) return;
+  clearTimeout(draftT);
+  draftT = setTimeout(() => { try { const st = DRAFT.get(); if (st) localStorage.setItem(draftKey(), JSON.stringify({ at: Date.now(), st })); else localStorage.removeItem(draftKey()); } catch (e) {} }, 500);
+}
+function draftClear() { clearTimeout(draftT); try { localStorage.removeItem(draftKey()); } catch (e) {} }
+function draftRestore() {
+  if (FAST.restored) return; FAST.restored = true;
+  try {
+    const d = JSON.parse(localStorage.getItem(draftKey()) || "null"); if (!d) return;
+    DRAFT.set(d.st);
+    const t = new Date(d.at);
+    toast(`作成途中の内容（${t.getMonth() + 1}/${t.getDate()} ${t.getHours()}:${String(t.getMinutes()).padStart(2, "0")}）が一時保存されています。「${DRAFT.label}」から続きを書けます`);
+  } catch (e) {}
+}
+function draftHint() {
+  if (S.tab !== DRAFT.tab) return;
+  const m = document.querySelector("main");
+  if (m && !m.querySelector(".draft-hint")) m.insertAdjacentHTML("beforeend", `<p class="muted draft-hint" style="font-size:12px;text-align:right;margin:10px 4px 0">入力中の内容は、この端末に自動で一時保存されます（添付ファイルは除く）</p>`);
+}
+document.addEventListener("input", e => { if (e.target.closest && e.target.closest("main")) draftSave(); }, true);
+document.addEventListener("change", e => { if (e.target.closest && e.target.closest("main")) draftSave(); }, true);
+const DRAFT = { tab: "new", label: "新しい通知",
+  get: () => S.form && (S.form.title || S.form.body || S.form.to.length) ? { f: S.form } : null,
+  set: st => { S.form = st.f; } };
+
+const SEAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 13.4c3.3-.6 6.3-2.1 9.4-2l2.9-2.3c.9-.7 2.3-.5 2.9.5l1.8.4-1.7 1c0 2.9-2 5.1-5.1 5.6-3.4.6-6.8-.7-10.2-3.2z" fill="currentColor" fill-opacity=".14"/><path d="M8.8 11.9C8.2 8.6 9.9 5.3 13.4 3.6c.8 3.3-.3 6.1-2.4 8"/><path d="M3.2 13.4 1.5 11.6l.3 3.6"/><circle cx="16.9" cy="9.7" r=".6" fill="currentColor" stroke="none"/><rect x="9.4" y="17.2" width="6" height="4.3" rx=".6"/><path d="m9.6 17.5 2.8 2.1 2.8-2.1"/><path d="M12.4 15.9v1.3"/></svg>';
+const ROLES = { member: "メンバー", vice: "副委員長", chair: "委員長" };
+const S = { token: null, me: null, notices: [], people: [], users: [], audit: [], lastBackup: null, tab: "inbox", q: "", form: null };
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// onclick="…('値')" の中に入れる文字列用（HTMLとして戻されたあとにJSの文字列を抜け出さないよう、先に \ と ' をエスケープする）
+const jq = s => esc(String(s ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'"));
+const fmt = ms => ms ? new Date(ms).toLocaleString("ja-JP", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
+const when = ms => { const d = new Date(ms), n = new Date(); return d.toDateString() === n.toDateString() ? d.toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString("ja-JP", { month: "numeric", day: "numeric" }); };
+const val = id => document.getElementById(id)?.value ?? "";
+const kb = n => n > 1048576 ? (n / 1048576).toFixed(1) + "MB" : Math.ceil(n / 1024) + "KB";
+Sug.sources.newUser = () => PeopleDir.all().filter(p => !(S.users || []).some(u => u.email === p.email));
+Sug.sources.to = () => S.people.filter(p => p.email !== S.me.email && !S.form.to.includes(p.email));
+Sug.onPick.to = p => { App.pick(p.email, true); setTimeout(() => document.getElementById("f-pq")?.focus(), 0); };
+const nameOf = e => S.people.find(p => p.email === e)?.name || PeopleDir.load()[e]?.name || e;
+function toast(m) { document.querySelectorAll(".toast.tmsg").forEach(x => x.remove()); const t = document.createElement("div"); t.className = "toast tmsg"; t.setAttribute("role", "status"); t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 3400); }
+function jwt(t) { try { return JSON.parse(decodeURIComponent(escape(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))))); } catch { return null; } }
+
+// ---------- 通信 ----------
+let busyEl = null;
+function busy(msg) { if (FAST.quiet) return; if (!busyEl) { busyEl = document.createElement("div"); busyEl.className = "busy"; document.body.appendChild(busyEl); } busyEl.textContent = msg || "処理中…"; }
+function unbusy() { busyEl?.remove(); busyEl = null; }
+async function call(action, payload = {}) {
+  const res = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ idToken: S.token, session: localStorage.getItem("jichi_session"), action, payload }) });
+  const j = await res.json();
+  if (j.session) localStorage.setItem("jichi_session", j.session);
+  if (!j.ok) {
+    if (j.error.startsWith("AUTH")) { logout(); throw new Error("ログインの有効期限が切れました。もう一度ログインしてください"); }
+    if (j.error === "NOT_MEMBER") { renderDenied(jwt(S.token)?.email || "このアカウント"); throw null; }
+    throw new Error(j.error);
+  }
+  if (j.data?.notices) { PeopleDir.remember(j.data.users); PeopleDir.remember(j.data.people); S.me = j.data.me; S.notices = j.data.notices; S.people = j.data.people; S.users = j.data.users; S.audit = j.data.audit; S.lastBackup = j.data.lastBackup; }
+  return j.data;
+}
+let inFlight = false;
+async function api(action, payload, msg) {
+  if (inFlight && FAST.refreshing) { try { await FAST.refreshing; } catch (e) {} }
+  if (inFlight) throw null;
+  inFlight = true; const own = !busyEl; if (own) busy(msg);
+  try { return await call(action, payload); } finally { inFlight = false; if (own) unbusy(); }
+}
+const safe = fn => async (...a) => { try { await fn(...a); } catch (e) { if (e) { console.error(e); toast(e.message || String(e)); } } };
+
+async function uploadFiles(inputId) {
+  const list = [...(document.getElementById(inputId)?.files || [])];
+  if (list.length > MAX_FILES) throw new Error(`添付は${MAX_FILES}件までです`);
+  for (const f of list) { if (!f.size) throw new Error(`空のファイルは添付できません（${f.name}）`); if (f.size > MAX_BYTES) throw new Error(`ファイルは1件1GBまでです（${f.name}）`); }
+  const total = list.reduce((s, f) => s + f.size, 0); let done = 0; const out = [];
+  for (const [i, f] of list.entries()) {
+    const show = n => busy(`ファイルを送信中…（${i + 1}/${list.length}件目　${Math.floor((done + n) / total * 100)}%）`);
+    show(0);
+    const st = await call("uploadStart", { name: f.name, mime: f.type || "application/octet-stream", size: f.size });
+    const res = await new Promise((ok, ng) => {
+      const x = new XMLHttpRequest(); x.open("PUT", st.uploadUrl);
+      x.upload.onprogress = e => show(e.loaded);
+      x.onload = () => (x.status === 200 || x.status === 201) ? ok(JSON.parse(x.responseText)) : ng(new Error(`送信に失敗しました（${x.status}）`));
+      x.onerror = () => ng(new Error("送信に失敗しました。通信状況を確認してもう一度お試しください"));
+      x.send(f);
+    });
+    done += f.size; out.push({ fileId: res.id, token: st.token });
+  }
+  return out;
+}
+
+// ---------- ログイン ----------
+function waitGis() { return new Promise(r => { const t = setInterval(() => { if (window.google?.accounts?.id) { clearInterval(t); r(); } }, 50); }); }
+async function boot() {
+  // ログイン済みなら Google の部品を待たずに、すぐ画面を出す
+  window.__gis = waitGis().then(() => { google.accounts.id.initialize({ client_id: CLIENT_ID, callback: r => onToken(r.credential), auto_select: true }); window.__gisOk = true; });
+  if (localStorage.getItem("jichi_session")) { const fast = fastBoot(); await onToken(null); if (fast && S.me) fastRefresh(); return; }
+  renderLogin();
+}
+const onToken = safe(async t => {
+  S.token = t; await api("list", {}, "読み込み中…");
+  draftRestore();
+  const open = new URLSearchParams(location.search).get("n");
+  render();
+  if (open && S.notices.some(n => n.id === open)) openNotice(open);
+});
+function logout() { localStorage.removeItem("jichi_session"); S.token = null; S.me = null; window.google?.accounts?.id?.disableAutoSelect(); closeModal(); renderLogin(); }
+function renderLogin() {
+  if (!window.__gisOk) { const a = arguments; $app.innerHTML = `<div class="center muted">読み込み中…</div>`; return (window.__gis || waitGis()).then(() => { window.__gisOk = true; renderLogin.apply(null, a); }); }
+  $app.innerHTML = `<div class="center"><div class="login"><div class="seal">${SEAL}</div><h2 class="brandname">SHIRASE</h2><div class="tag">自治会の通知</div>
+    <p>登録されたGoogleアカウントでログインしてください</p><div id="gbtn"></div></div></div>`;
+  google.accounts.id.renderButton(document.getElementById("gbtn"), { theme: "outline", size: "large", text: "signin_with", locale: "ja" });
+  google.accounts.id.prompt();
+}
+function renderDenied(email) {
+  $app.innerHTML = `<div class="center"><div class="login"><div class="seal">${SEAL}</div><h2>まだ登録されていません</h2>
+    <p>${esc(email)} はこのシステムに登録されていません。管理者に登録を依頼してください。</p><button class="btn" onclick="App.logout()">別のアカウントでログイン</button></div></div>`;
+}
+
+// ---------- 画面 ----------
+const inbox = () => S.notices.filter(n => n.forMe && !n.mine);
+const sent = () => S.notices.filter(n => n.mine);
+const pending = () => S.notices.filter(n => n.status === "pending" && !n.mine);
+function render() {
+  const me = S.me, unread = inbox().filter(n => !n.read).length;
+  const pend = me.approver ? pending().length : 0;
+  const tabs = [["inbox", `受信${unread ? `<span class="count">${unread}</span>` : ""}`], ["sent", "送信済み"], ["new", "新しい通知"]];
+  if (me.approver) tabs.push(["review", `承認待ち${pend ? `<span class="count">${pend}</span>` : ""}`]);
+  if (me.isAdmin) tabs.push(["admin", "管理"]);
+  if (!tabs.some(t => t[0] === S.tab)) S.tab = "inbox";
+  const titles = { inbox: "受信した通知", sent: "送信した通知", new: "新しい通知を送る", review: "承認待ちの通知", admin: "管理" };
+  const body = S.tab === "inbox" ? listView(inbox(), false) : S.tab === "sent" ? listView(sent(), true) : S.tab === "review" ? listView(pending(), "review") : S.tab === "new" ? formView() : usersView() + dataView();
+  $app.innerHTML = `<div class="shell"><aside class="side">
+      <div class="brand"><span class="seal">${SEAL}</span><div><b>SHIRASE</b><small>自治会の通知</small></div></div>
+      <nav>${tabs.map(([k, l]) => `<button class="${S.tab === k ? "active" : ""}" onclick="App.go('${k}')">${l}</button>`).join("")}</nav>
+      <div class="me"><div class="n">${esc(me.name)}</div><div class="r">${ROLES[me.role]}</div><button onclick="App.logout()">ログアウト</button></div>
+    </aside><div class="content">
+      <div class="topbar"><h1>${titles[S.tab]}</h1><div class="inline"><a class="btn sm" href="../tobira/">ポータル</a><button class="btn sm" onclick="App.reload()">最新にする</button><button class="btn sm only-sm" onclick="App.logout()">ログアウト</button></div></div>
+      <main>${body}</main></div></div>`;
+}
+function listView(list, isSent) {
+  const q = S.q.trim().toLowerCase();
+  const shown = list.filter(n => !q || [n.title, n.body, n.fromName, ...(n.files || []).map(f => f.name)].some(x => String(x || "").toLowerCase().includes(q)));
+  const toLabel = n => n.all ? "全員" : `${(n.to || []).length}人`;
+  return `<div class="card"><div class="toolbar"><input style="max-width:320px" placeholder="件名・本文・ファイル名で検索" value="${esc(S.q)}" onchange="App.search(this.value)">
+      <div class="inline">${!isSent && list.some(n => !n.read) ? `<button class="btn sm" onclick="App.readAll()">すべて既読にする</button>` : ""}<button class="btn sm primary" onclick="App.go('new')">新しい通知</button></div></div>
+    ${shown.length ? `<div class="msgs">${shown.map(n => `<div class="msg ${!isSent && !n.read ? "unread" : ""}" onclick="App.open('${jq(n.id)}')">
+      <span class="dot"></span>
+      <div><div class="t">${n.status === "pending" ? `<span class="tag2" style="margin:0 6px 0 0;background:#FDF3E1;color:#9A6200">承認待ち</span>` : n.status === "rejected" ? `<span class="tag2" style="margin:0 6px 0 0;background:var(--shu-soft);color:var(--shu)">差戻し</span>` : ""}${n.important ? `<span class="imp">重要</span>` : ""}${esc(n.title)}${n.files?.length ? `<span class="tag2">添付 ${n.files.length}</span>` : ""}${!isSent && n.all ? `<span class="tag2">全員あて</span>` : ""}</div>
+        <div class="m">${isSent === "review" ? `${esc(n.fromName)} → ${toLabel(n)}　` : isSent && n.status !== "sent" ? `あて先：${toLabel(n)}　` : isSent ? `あて先：${toLabel(n)}　既読 ${n.all ? Object.keys(n.reads || {}).length : (n.to || []).filter(e => n.reads?.[e]).length}${n.all ? "" : "/" + (n.to || []).length}` : esc(n.fromName)}　${esc(n.body.replace(/\s+/g, " ").slice(0, 60))}</div></div>
+      <div class="w">${when(n.createdAt)}</div></div>`).join("")}</div>`
+      : `<div class="empty">${isSent === "review" ? "承認待ちの通知はありません" : isSent ? "まだ送った通知はありません" : "通知はまだありません"}${isSent === true || (isSent && isSent !== "review") ? `<br><br><button class="btn primary" onclick="App.go('new')">新しい通知</button>` : ""}</div>`}</div>`;
+}
+function formView() {
+  const f = S.form || (S.form = { title: "", body: "", to: [], all: false, important: false, mail: true, pq: "" });
+  const q = f.pq.trim().toLowerCase();
+  const people = S.people.filter(p => p.email !== S.me.email);
+  return `<div class="card">
+    <label>あて先<span class="req">*</span></label>
+    ${S.me.approver ? "" : `<div class="note" style="margin:0 0 12px">あなたの通知は、<b>委員長か副委員長が承認したあとに</b>あて先へ届きます。</div>`}
+    <label class="allbox"><input type="checkbox" id="f-all" ${f.all ? "checked" : ""} onchange="App.setAll(this.checked)">全員に送る（一斉送信）</label>
+    <div id="pick" ${f.all ? "hidden" : ""}>
+      <div class="pchips">${f.to.length ? f.to.map(e => `<span class="pchip">${esc(nameOf(e))}<button type="button" aria-label="${esc(nameOf(e))}をあて先から外す" onclick="App.pick('${jq(e)}',false)">×</button></span>`).join("") : `<span class="muted" style="font-size:13px">まだ選んでいません</span>`}</div>
+      <input placeholder="名前かメールを入力すると候補が出ます" id="f-pq" data-suggest="pick" data-suggest-src="to" data-suggest-pick="to" autocomplete="off" style="margin-bottom:8px">
+      <details><summary class="muted" style="font-size:13px;cursor:pointer;margin-bottom:6px">一覧から選ぶ</summary><div class="picker">${people.length ? people.map(p => `<label><input type="checkbox" ${f.to.includes(p.email) ? "checked" : ""} onchange="App.pick('${jq(p.email)}',this.checked)"><span>${p.name ? esc(p.name) : `<span class="muted">（名前未登録）</span>`}<div class="e">${esc(p.email)}</div></span></label>`).join("") : `<div class="muted" style="padding:10px;font-size:13px">該当する人がいません</div>`}</div></details>
+      <p class="muted" style="font-size:12px;margin:6px 0 0">あて先に出るのは SHIRASE に登録された人です（グループ登録の人も含みます）。</p>
+    </div>
+    <label for="f-title">件名<span class="req">*</span></label><input id="f-title" value="${esc(f.title)}" oninput="App.set('title',this.value)" placeholder="例：12月定例会の資料">
+    <label for="f-body">本文</label><textarea id="f-body" style="min-height:180px" oninput="App.set('body',this.value)">${esc(f.body)}</textarea>
+    <label for="f-files">ファイルを共有（任意・1件1GBまで・あて先の人だけが開けます）</label><input id="f-files" type="file" multiple>
+    <label class="allbox"><input type="checkbox" ${f.important ? "checked" : ""} onchange="App.set('important',this.checked)">重要（目立つ印を付ける）</label>
+    <label class="allbox" style="margin-top:0"><input type="checkbox" ${f.mail ? "checked" : ""} onchange="App.set('mail',this.checked)">メールでもお知らせする</label>
+    <div class="actions"><button class="btn" onclick="App.clearForm()">クリア</button><button class="btn primary" onclick="App.send()">${S.me.approver ? "送信する" : "承認を依頼する"}</button></div></div>`;
+}
+function usersView() {
+  const opts = sel => Object.entries(ROLES).map(([k, v]) => `<option value="${k}" ${sel === k ? "selected" : ""}>${v}</option>`).join("");
+  return `<div class="card"><h2>メンバー（${S.users.length}）</h2>
+    <p class="muted" style="margin:0;font-size:13px">委員長・副委員長：通知をそのまま送信・ほかの人の通知の承認／差戻し・メンバー管理　／　メンバー：通知を作ると、委員長か副委員長の承認後に届く。まとめて管理するなら KAGI が便利です。</p>
+    <div class="grid2"><div><label>メールアドレス</label><input id="u-email" placeholder="example@gmail.com" data-suggest="email" data-suggest-src="newUser" autocomplete="off"></div>
+    <div class="grid2"><div><label>種類</label><select id="u-type"><option value="user">個人</option><option value="group">グループ</option></select></div><div><label>役職</label><select id="u-role">${opts("member")}</select></div></div></div>
+    <div class="actions"><button class="btn primary" onclick="App.addUser()">追加</button></div>
+    <table style="margin-top:12px"><thead><tr><th>表示名</th><th>メール</th><th>役職</th><th></th></tr></thead><tbody>
+    ${S.users.map(u => `<tr><td>${u.type === "group" ? `<span class="badge b-withdrawn">グループ</span>` : (u.name ? esc(u.name) : `<span class="muted">未ログイン</span>`)}</td><td>${esc(u.email)}</td>
+      <td><select onchange="App.setRole('${jq(u.email)}',this.value)" style="max-width:130px">${opts(u.role)}</select></td>
+      <td style="text-align:right">${u.email === S.me.email ? "" : `<button class="btn sm ng" onclick="App.delUser('${jq(u.email)}')">削除</button>`}</td></tr>`).join("")}</tbody></table></div>`;
+}
+function dataView() {
+  return `<div class="card"><h2>データ管理</h2><p class="muted" style="margin:0;font-size:13px">毎日3時に通知データを自動でバックアップします。共有したファイルはドライブの「学生自治会アプリ／SHIRASE（通知）」に保存されます。メールでのお知らせは stuco_notice@ogitomo.com から送られます。</p>
+    <p style="font-size:13px">最終バックアップ：${S.lastBackup ? fmt(S.lastBackup) : "まだありません"}</p><button class="btn sm" onclick="App.backup()">今すぐバックアップ</button></div>
+    <div class="card"><h2>操作の記録</h2>${S.audit.length ? `<table class="wide"><thead><tr><th>日時</th><th>操作した人</th><th>操作</th><th>内容</th></tr></thead><tbody>
+    ${S.audit.map(a => `<tr><td style="white-space:nowrap">${fmt(a.at)}</td><td>${esc(a.byName)}</td><td>${esc(a.action)}</td><td>${esc(a.detail)}</td></tr>`).join("")}</tbody></table>` : `<div class="empty">まだ記録はありません</div>`}</div>`;
+}
+
+// ---------- 詳細 ----------
+function openNotice(id) {
+  const n = S.notices.find(x => x.id === id); if (!n) return;
+  const nid = esc(n.id);
+  const files = (n.files || []).map(f => `<div class="file"><span class="tag">ファイル</span><a href="#" onclick="App.dl('${nid}','${jq(f.id)}');return false">${esc(f.name)}</a><span class="muted">${kb(f.size)}</span></div>`).join("");
+  let reads = "";
+  if (n.mine) {
+    const list = n.all ? Object.keys(n.reads || {}) : n.to;
+    reads = `<label>${n.all ? `既読になった人（${list.length}人）` : `既読の状況（${list.filter(e => n.reads?.[e]).length}/${list.length}人）`}</label>
+      <div class="rd">${list.length ? list.map(e => `<div>${esc(nameOf(e))}<br>${n.reads?.[e] ? `<span class="ok">既読 ${fmt(n.reads[e])}</span>` : `<span class="muted">未読</span>`}</div>`).join("") : `<div class="muted">まだ誰も開いていません</div>`}</div>`;
+  }
+  closeModal();
+  const m = document.createElement("div"); m.className = "modal-bg"; m.id = "modal";
+  m.onclick = e => { if (e.target === m) m.remove(); };
+  m.innerHTML = `<div class="modal">
+    <div class="inline" style="justify-content:space-between"><span class="muted" style="font-size:13px">${fmt(n.createdAt)}</span><button class="btn sm" onclick="App.close()">閉じる</button></div>
+    <h2 class="title">${n.important ? `<span class="imp">重要</span>` : ""}${esc(n.title)}</h2>
+    <dl><dt>送った人</dt><dd>${esc(n.fromName)}</dd><dt>あて先</dt><dd>${n.all ? "全員" : n.mine ? n.to.map(nameOf).map(esc).join("、") : `あなた${n.toCount > 1 ? `ほか${n.toCount - 1}人` : ""}`}</dd></dl>
+    ${n.body ? `<div class="bodytext">${esc(n.body)}</div>` : ""}
+    ${files ? `<label>共有されたファイル</label><div class="files">${files}</div>` : ""}
+    ${reads}
+    ${n.status === "pending" ? `<div class="note" style="margin-top:14px;background:#FDF8EC">委員長・副委員長の承認待ちです。承認されるまで、あて先の人には届きません。</div>` : ""}
+    ${n.status === "rejected" ? `<div class="note" style="margin-top:14px;background:var(--shu-soft)"><b>差し戻されました</b>（${esc(n.review?.byName)}）<div style="white-space:pre-wrap">${esc(n.review?.note)}</div></div>` : ""}
+    ${n.status === "sent" && n.review?.ok && n.mine ? `<p class="muted" style="font-size:12.5px">${esc(n.review.byName)} さんが承認しました（${fmt(n.review.at)}）</p>` : ""}
+    ${n.status === "pending" && S.me.approver && !n.mine ? `<div class="section"><label for="r-note">コメント（差戻しのときは必須）</label><textarea id="r-note" style="min-height:60px"></textarea>
+      <div class="actions"><button class="btn ok" onclick="App.approve('${nid}')">承認して届ける</button><button class="btn warn" onclick="App.reject('${nid}')">差し戻す</button></div></div>` : ""}
+    <div class="actions">${n.forMe && !n.mine ? `<button class="btn" onclick="App.reply('${nid}')">返信する</button>` : ""}
+      ${n.mine && n.status === "rejected" ? `<button class="btn primary" onclick="App.redo('${nid}')">直して出し直す</button>` : ""}
+      ${n.mine || S.me.isAdmin ? `<button class="btn ng" onclick="App.del('${nid}')">削除${n.mine ? "" : "（委員長・副委員長）"}</button>` : ""}</div></div>`;
+  document.body.appendChild(m);
+  if (n.forMe && !n.mine && !n.read) { n.read = true; call("read", { id }).then(() => { if (!document.getElementById("modal")) render(); }).catch(() => {}); render(); }
+}
+function closeModal() { document.getElementById("modal")?.remove(); }
+
+// ---------- 操作 ----------
+async function send() {
+  const f = S.form;
+  if (!f.all && !f.to.length) return toast("あて先を選んでください");
+  if (!f.title.trim()) return toast("件名を入力してください");
+  const who = f.all ? "全員" : `${f.to.length}人`;
+  if (!confirm(`${who}に「${f.title}」を送信します。${f.mail ? "メールでもお知らせします。" : ""}よろしいですか？`)) return;
+  try {
+    busy(); const files = await uploadFiles("f-files");
+    busy("送信しています…");
+    await api("send", { all: f.all, to: f.to, title: f.title, body: f.body, important: f.important, mail: f.mail, files });
+  } finally { unbusy(); }
+  draftClear(); S.form = null; S.tab = "sent"; render(); toast(S.me.approver ? `${who}に送信しました` : "承認を依頼しました。承認されるとあて先に届きます");
+}
+async function download(id, fileId) {
+  const dec = b => { const bin = atob(b), buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i); return buf; };
+  let d, parts = [];
+  try {
+    busy("ファイルを準備中…");
+    d = await call("file", { id, fileId });
+    if (d.data) parts.push(dec(d.data));
+    else for (let st = 0; st < d.size; st += d.chunk) { busy(`ファイルを受信中…（${Math.floor(st / d.size * 100)}%）`); parts.push(dec((await call("fileChunk", { id, fileId, start: st })).data)); }
+  } finally { unbusy(); }
+  const url = URL.createObjectURL(new Blob(parts, { type: /html|svg|xml|javascript/i.test(d.mime) ? "application/octet-stream" : d.mime }));
+  const a = document.createElement("a"); a.href = url; a.download = d.name; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
+{ const r0 = render; render = function () { r0.apply(this, arguments); draftHint(); draftSave(); }; }
+window.App = {
+  logout: () => { clearLocal(); logout(); }, close: closeModal, open: openNotice,
+  go: k => { S.tab = k; closeModal(); render(); window.scrollTo(0, 0); },
+  reload: safe(async () => { await api("list"); render(); toast("最新の状態にしました"); }),
+  search: v => { S.q = v; render(); },
+  set: (k, v) => { S.form[k] = v; },
+  setAll: on => { S.form.all = on; render(); },
+  pq: v => { S.form.pq = v; render(); const el = document.getElementById("f-pq"); el.focus(); el.setSelectionRange(v.length, v.length); },
+  pick: (e, on) => { const t = S.form.to; if (on && !t.includes(e)) t.push(e); if (!on) S.form.to = t.filter(x => x !== e); const y = window.scrollY; render(); window.scrollTo(0, y); },
+  clearForm: () => { draftClear(); S.form = null; render(); },
+  reply: id => { const n = S.notices.find(x => x.id === id); S.form = { title: n.title.startsWith("Re: ") ? n.title : "Re: " + n.title, body: "", to: [n.from], all: false, important: false, mail: true, pq: "" }; S.tab = "new"; closeModal(); render(); },
+  send: safe(send), dl: safe(download),
+  approve: safe(async id => { if (!confirm("承認して、あて先に届けます。よろしいですか？")) return; await api("approve", { id, note: val("r-note") }); closeModal(); render(); toast("承認して届けました"); }),
+  reject: safe(async id => { const note = val("r-note").trim(); if (!note) return toast("差戻しの理由を入力してください"); await api("reject", { id, note }); closeModal(); render(); toast("差し戻しました"); }),
+  redo: id => { const n = S.notices.find(x => x.id === id); S.form = { title: n.title, body: n.body, to: n.all ? [] : [...n.to], all: n.all, important: n.important, mail: n.mail, pq: "" }; S.tab = "new"; closeModal(); render(); toast("内容を写しました。直して出し直してください（添付ファイルは付け直してください）"); },
+  readAll: safe(async () => { const ids = inbox().filter(n => !n.read).map(n => n.id); busy("既読にしています…"); try { for (const id of ids) await call("read", { id }); await call("list"); } finally { unbusy(); } render(); toast("すべて既読にしました"); }),
+  del: safe(async id => { if (!confirm("この通知と共有ファイルを削除します。受け取った人からも見えなくなります。よろしいですか？")) return; await api("delete", { id }); closeModal(); render(); toast("削除しました"); }),
+  addUser: safe(async () => { await api("addUser", { email: val("u-email"), role: val("u-role"), type: val("u-type") }); render(); toast("追加しました"); }),
+  setRole: safe(async (email, role) => { await api("setRole", { email, role }); render(); toast("変更しました"); }),
+  delUser: safe(async email => { if (!confirm(`${email} を削除します。よろしいですか？`)) return; await api("delUser", { email }); render(); toast("削除しました"); }),
+  backup: safe(async () => { await api("backup"); render(); toast("バックアップしました"); }),
+};
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1B2540">
+<link rel="icon" href="/tobira/icon-192.png">
+<title>ページが見つかりません｜学生自治会アプリ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Old+Mincho:wght@900&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F4F6F9;--surface:#fff;--ink:#1B2540;--ink-2:#4A5470;--muted:#7A8297;--line:#E1E5EC;--line-2:#CDD3DE;--shu:#C7302B;--shu-soft:#FBEDEC;--band:#1B2540;
+  --sans:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI",sans-serif;--mincho:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--paper);line-height:1.8;font-size:15px}
+.center{min-height:100vh;display:grid;place-items:center;padding:24px}
+.box{width:100%;max-width:440px;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:44px 32px 34px}
+.seal{width:84px;height:84px;margin:0 auto 20px;border-radius:50%;border:3px double var(--shu);color:var(--shu);display:grid;place-items:center;font-family:var(--mincho);font-weight:900;font-size:34px;background:var(--shu-soft);transform:rotate(-8deg)}
+h1{font-family:var(--mincho);font-weight:900;font-size:24px;margin:0 0 10px;letter-spacing:.04em}
+p{margin:0 0 6px;color:var(--ink-2);font-size:14px}
+.path{font-size:12.5px;color:var(--muted);word-break:break-all;margin:12px 0 22px}
+.acts{display:flex;flex-direction:column;gap:10px}
+a.btn{display:block;padding:12px 16px;border-radius:10px;border:1px solid var(--line-2);color:var(--ink);text-decoration:none;font-weight:500}
+a.btn.primary{background:var(--band);border-color:var(--band);color:#fff}
+a.btn:hover{border-color:var(--ink-2)}a.btn.primary:hover{opacity:.92}
+a.btn:focus-visible{outline:3px solid #9DB0E0;outline-offset:2px}
+.foot{margin-top:22px;font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="center"><main class="box">
+  <div class="seal" aria-hidden="true">迷</div>
+  <h1>ページが見つかりません</h1>
+  <p>アドレスが間違っているか、ページが移動した可能性があります。</p>
+  <p>リンクを送ってくれた人に確認するか、下のボタンから開き直してください。</p>
+  <div class="path" id="path"></div>
+  <div class="acts" id="acts"><a class="btn primary" href="/tobira/">ポータル（TOBIRA）を開く</a></div>
+  <div class="foot">名古屋学院大学 学生自治会執行委員会</div>
+</main></div>
+<script>
+// どのアプリのページを開こうとしたかに合わせて、戻り先のボタンを出す
+const APPS = { ringi: "HANKO（稟議）", tane: "TANE（企画書）", utsusu: "UTSUSU（撮影許諾）", fumi: "FUMI（文書発行）", shirase: "SHIRASE（通知）", tsudoi: "TSUDOI（出欠・日程調整）", tsunagu: "TSUNAGU（連携先・協賛）", soroban: "SOROBAN（会計）", shiori: "SHIORI（引き継ぎ資料）", kagi: "KAGI（権限管理）" };
+const from = new URLSearchParams(location.search).get("from") || "";
+const app = (from.split("/")[1] || "").toLowerCase();
+if (from) document.getElementById("path").textContent = "開こうとしたページ：" + from;
+if (APPS[app]) {
+  const a = document.createElement("a"); a.className = "btn"; a.href = "/" + app + "/"; a.textContent = APPS[app] + " を開く";
+  document.getElementById("acts").appendChild(a);
+}
+</script>
+</body>
+</html>
