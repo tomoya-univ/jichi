@@ -1220,10 +1220,10 @@ function quickPanel() {
   const icon = k => { const a = APPS.find(x => (x.key === "hanko" ? "ringi" : x.key) === k); return a ? `<span class="seal app-ic qic" style="--img:url(${IIMG(a)})">${a.seal}</span>` : ""; };
   return `<div class="quick">
     <div class="card"><div class="toolbar" style="margin-bottom:6px"><h2 style="margin:0">お気に入り</h2>${fav.length ? `<button class="btn sm" onclick="App.favEdit()">${S.favEdit ? "終わる" : "並べ替え・削除"}</button>` : ""}</div>
-      ${fav.length ? `<div class="favs">${fav.map((f, i) => `<span class="fav">${S.favEdit ? `<button class="fx" onclick="App.favMove(${i},-1)" aria-label="前へ" ${i ? "" : "disabled"}>←</button>` : ""}<a href="${BASE}${esc(f.url.replace(/^\//, "").replace(/^tomoya-univ\.github\.io\//, ""))}">${icon(f.key)}<span>${esc(f.label)}</span></a>${S.favEdit ? `<button class="fx" onclick="App.favMove(${i},1)" aria-label="後ろへ" ${i < fav.length - 1 ? "" : "disabled"}>→</button><button class="fx" onclick="App.favDel(${i})" aria-label="${esc(f.label)} を外す">×</button>` : ""}</span>`).join("")}</div>`
+      ${fav.length ? `<div class="favs">${fav.map((f, i) => `<span class="fav">${S.favEdit ? `<button class="fx" onclick="App.favMove(${i},-1)" aria-label="前へ" ${i ? "" : "disabled"}>←</button>` : ""}<a href="${BASE}${esc(f.url.replace(/^\//, "").replace(/^(tomoya-univ\.github\.io|jichi\.ogitomo\.com)\//, ""))}">${icon(f.key)}<span>${esc(f.label)}</span></a>${S.favEdit ? `<button class="fx" onclick="App.favMove(${i},1)" aria-label="後ろへ" ${i < fav.length - 1 ? "" : "disabled"}>→</button><button class="fx" onclick="App.favDel(${i})" aria-label="${esc(f.label)} を外す">×</button>` : ""}</span>`).join("")}</div>`
         : `<p class="muted" style="margin:4px 0 0;font-size:13px">各アプリの画面右上にある「☆ お気に入り」を押すと、よく使う画面がここに並びます。</p>`}</div>
     <div class="card"><h2 style="margin:0 0 6px">最近見たもの</h2>
-      ${rec.length ? rec.map(r => `<a class="trow" href="${BASE}${esc(r.url.replace(/^\//, "").replace(/^tomoya-univ\.github\.io\//, ""))}">${icon(r.key)}<b>${esc(r.title)}</b><span class="muted tdue">${esc(r.app)}・${ago(r.at)}</span></a>`).join("")
+      ${rec.length ? rec.map(r => `<a class="trow" href="${BASE}${esc(r.url.replace(/^\//, "").replace(/^(tomoya-univ\.github\.io|jichi\.ogitomo\.com)\//, ""))}">${icon(r.key)}<b>${esc(r.title)}</b><span class="muted tdue">${esc(r.app)}・${ago(r.at)}</span></a>`).join("")
         : `<p class="muted" style="margin:4px 0 0;font-size:13px">申請・企画書・文書・ページなどを開くと、ここに最近のものが並びます（この端末だけに保存）。</p>`}</div></div>`;
 }
 function noticePanel() {
