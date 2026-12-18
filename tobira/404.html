@@ -11,43 +11,87 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Old+Mincho:wght@900&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#F4F6F9;--surface:#fff;--ink:#1B2540;--ink-2:#4A5470;--muted:#7A8297;--line:#E1E5EC;--line-2:#CDD3DE;--shu:#C7302B;--shu-soft:#FBEDEC;--band:#1B2540;
+:root{--paper:#F4F6F9;--surface:#fff;--ink:#1B2540;--ink-2:#4A5470;--muted:#7A8297;--line:#E1E5EC;--line-2:#CDD3DE;--shu:#C7302B;--shu-soft:#FBEDEC;--ai:#2F5DA8;--ai-soft:#EAF0FA;--band:#1B2540;
   --sans:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI",sans-serif;--mincho:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif}
 *{box-sizing:border-box}
 body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--paper);line-height:1.8;font-size:15px}
 .center{min-height:100vh;display:grid;place-items:center;padding:24px}
-.box{width:100%;max-width:440px;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:44px 32px 34px}
-.seal{width:84px;height:84px;margin:0 auto 20px;border-radius:50%;border:3px double var(--shu);color:var(--shu);display:grid;place-items:center;font-family:var(--mincho);font-weight:900;font-size:34px;background:var(--shu-soft);transform:rotate(-8deg)}
-h1{font-family:var(--mincho);font-weight:900;font-size:24px;margin:0 0 10px;letter-spacing:.04em}
+.box{width:100%;max-width:460px;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:40px 30px 32px}
+.seal{width:96px;height:96px;margin:0 auto 18px;border-radius:50%;border:3px double var(--shu);color:var(--shu);display:grid;place-items:center;font-family:var(--mincho);font-weight:900;font-size:30px;background:var(--shu-soft);transform:rotate(-8deg);letter-spacing:.02em}
+.box.server .seal{border-color:var(--ai);color:var(--ai);background:var(--ai-soft)}
+.kind{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;padding:3px 12px;border-radius:999px;background:var(--shu-soft);color:var(--shu);margin-bottom:12px}
+.box.server .kind{background:var(--ai-soft);color:var(--ai)}
+h1{font-family:var(--mincho);font-weight:900;font-size:23px;margin:0 0 10px;letter-spacing:.04em}
 p{margin:0 0 6px;color:var(--ink-2);font-size:14px}
-.path{font-size:12.5px;color:var(--muted);word-break:break-all;margin:12px 0 22px}
-.acts{display:flex;flex-direction:column;gap:10px}
-a.btn{display:block;padding:12px 16px;border-radius:10px;border:1px solid var(--line-2);color:var(--ink);text-decoration:none;font-weight:500}
+.note{font-size:12.5px;color:var(--muted);margin-top:10px}
+.path{font-size:12.5px;color:var(--muted);word-break:break-all;margin:10px 0 0}
+.acts{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+a.btn,button.btn{display:block;width:100%;padding:12px 16px;border-radius:10px;border:1px solid var(--line-2);color:var(--ink);background:#fff;text-decoration:none;font:inherit;font-weight:500;cursor:pointer}
 a.btn.primary{background:var(--band);border-color:var(--band);color:#fff}
-a.btn:hover{border-color:var(--ink-2)}a.btn.primary:hover{opacity:.92}
-a.btn:focus-visible{outline:3px solid #9DB0E0;outline-offset:2px}
+a.btn:hover,button.btn:hover{border-color:var(--ink-2)}a.btn.primary:hover{opacity:.92}
+a.btn:focus-visible,button.btn:focus-visible{outline:3px solid #9DB0E0;outline-offset:2px}
 .foot{margin-top:22px;font-size:12px;color:var(--muted)}
 </style>
 </head>
-<body>
-<div class="center"><main class="box">
-  <div class="seal" aria-hidden="true">迷</div>
-  <h1>ページが見つかりません</h1>
-  <p>アドレスが間違っているか、ページが移動した可能性があります。</p>
-  <p>リンクを送ってくれた人に確認するか、下のボタンから開き直してください。</p>
+<body data-code="404">
+<div class="center"><main class="box" id="box">
+  <div class="seal" aria-hidden="true" id="code">—</div>
+  <div class="kind" id="kind"></div>
+  <h1 id="title">エラーが起きました</h1>
+  <p id="desc"></p>
+  <p class="note" id="note"></p>
   <div class="path" id="path"></div>
-  <div class="acts" id="acts"><a class="btn primary" href="/tobira/">ポータル（TOBIRA）を開く</a></div>
-  <div class="foot">名古屋学院大学 学生自治会執行委員会</div>
+  <div class="acts" id="acts"><a class="btn primary" href="/tobira/">ポータル（TOBIRA）へ戻る</a></div>
+  <div class="foot">名古屋学院大学 名古屋学生自治会執行委員会</div>
 </main></div>
 <script>
-// どのアプリのページを開こうとしたかに合わせて、戻り先のボタンを出す
-const APPS = { ringi: "HANKO（稟議）", tane: "TANE（企画書）", utsusu: "UTSUSU（撮影許諾）", fumi: "FUMI（文書発行）", shirase: "SHIRASE（通知）", tsudoi: "TSUDOI（出欠・日程調整）", tsunagu: "TSUNAGU（連携先・協賛）", soroban: "SOROBAN（会計）", shiori: "SHIORI（引き継ぎ資料）", kagi: "KAGI（権限管理）" };
-const from = new URLSearchParams(location.search).get("from") || "";
+// 使い方：error.html?code=500&from=/ringi/ のように開く。404.html は data-code="404" を持つ。
+const M = {
+  400: ["リクエストが正しくありません", "送られた内容に不備があり、処理できませんでした。入力内容を確かめて、もう一度お試しください。"],
+  401: ["ログインが必要です", "ログインの有効期限が切れた可能性があります。TOBIRA からログインし直してください。"],
+  403: ["アクセスが許可されていません", "このページを開く権限がありません。必要な場合は、委員長（管理者）に権限を依頼してください。"],
+  404: ["ページが見つかりません", "アドレスが間違っているか、ページが移動・削除された可能性があります。リンクを送ってくれた人に確認するか、TOBIRA から開き直してください。"],
+  405: ["この操作はできません", "このページでは、その方法での操作を受け付けていません。"],
+  408: ["時間切れになりました", "通信に時間がかかりすぎたため、中断しました。電波のよい場所で、もう一度お試しください。"],
+  409: ["ほかの操作と重なりました", "同じ内容が別の人や別の画面で更新されたため、処理できませんでした。画面を開き直してからお試しください。"],
+  410: ["このページは公開を終了しました", "このページは削除され、今後も表示されません。"],
+  413: ["データが大きすぎます", "送ろうとしたファイルや内容が大きすぎます。サイズを小さくしてお試しください。"],
+  429: ["アクセスが集中しています", "短い時間に何度も操作されたため、一時的に制限しています。少し時間をおいてからお試しください。"],
+  500: ["サーバーでエラーが起きました", "サーバー側で予期しない問題が起きました。時間をおいて、もう一度お試しください。"],
+  502: ["サーバーの応答が正しくありません", "中継先のサーバーから正しい応答がありませんでした。少し時間をおいてからお試しください。"],
+  503: ["一時的に利用できません", "メンテナンス中か、アクセスが集中しています。時間をおいてからお試しください。"],
+  504: ["サーバーの応答が時間切れになりました", "サーバーからの応答が時間内にありませんでした。時間をおいてからお試しください。"]
+};
+const APPS = { tobira: "TOBIRA（ポータル）", ringi: "HANKO（稟議）", tane: "TANE（企画書）", utsusu: "UTSUSU（撮影許諾）", fumi: "FUMI（文書発行）", shirase: "SHIRASE（通知）", tsudoi: "TSUDOI（出欠・日程調整）", tsunagu: "TSUNAGU（連携先・協賛）", soroban: "SOROBAN（会計）", shiori: "SHIORI（引き継ぎ資料）", kagi: "KAGI（権限管理）" };
+const q = new URLSearchParams(location.search);
+let code = parseInt(q.get("code") || document.body.dataset.code || "500", 10);
+if (!(code >= 400 && code <= 599)) code = 500;
+const server = code >= 500;
+const m = M[code] || (server
+  ? ["サーバーで問題が起きました", "サーバー側で問題が起きたため、表示できませんでした。時間をおいてからお試しください。"]
+  : ["リクエストに問題があります", "ブラウザから送られたリクエストに問題があったため、表示できませんでした。アドレスや入力内容を確かめてください。"]);
+const $ = id => document.getElementById(id);
+if (server) $("box").classList.add("server");
+$("code").textContent = code;
+$("kind").textContent = server ? "サーバーエラー（" + code + "）" : "クライアントエラー（" + code + "）";
+$("title").textContent = m[0];
+$("desc").textContent = m[1];
+$("note").textContent = server
+  ? "サーバー側の問題です。お使いのスマホやパソコン、操作には問題ありません。"
+  : "ページのアドレスや、送られた内容に問題があります。";
+document.title = code + " " + m[0] + "｜学生自治会アプリ";
+// どのアプリで起きたかに合わせて、そのアプリへ戻るボタンも出す
+const from = q.get("from") || (code === 404 ? location.pathname + location.search : "");
+if (from) $("path").textContent = "開こうとしたページ：" + from;
 const app = (from.split("/")[1] || "").toLowerCase();
-if (from) document.getElementById("path").textContent = "開こうとしたページ：" + from;
-if (APPS[app]) {
+if (APPS[app] && app !== "tobira") {
   const a = document.createElement("a"); a.className = "btn"; a.href = "/" + app + "/"; a.textContent = APPS[app] + " を開く";
-  document.getElementById("acts").appendChild(a);
+  $("acts").appendChild(a);
+}
+if (server) {
+  const b = document.createElement("button"); b.className = "btn"; b.type = "button"; b.textContent = "もう一度読み込む";
+  b.onclick = () => { if (from && /^\/[a-z]+\//.test(from)) location.href = from; else history.length > 1 ? history.back() : location.reload(); };
+  $("acts").appendChild(b);
 }
 </script>
 </body>
