@@ -80,6 +80,7 @@ $("note").textContent = server
   ? "サーバー側の問題です。お使いのスマホやパソコン、操作には問題ありません。"
   : "ページのアドレスや、送られた内容に問題があります。";
 document.title = code + " " + m[0] + "｜学生自治会アプリ";
+if (navigator.onLine === false) $("note").textContent = "インターネットにつながっていないようです。Wi-Fi や電波の状態を確かめてから、もう一度お試しください。";
 // どのアプリで起きたかに合わせて、そのアプリへ戻るボタンも出す
 const from = q.get("from") || (code === 404 ? location.pathname + location.search : "");
 if (from) $("path").textContent = "開こうとしたページ：" + from;
