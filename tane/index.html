@@ -442,7 +442,7 @@ body:has(.jm-load) .busy{display:none}
   var NAME = { ringi: "HANKO", tane: "TANE", utsusu: "UTSUSU", fumi: "FUMI", shirase: "SHIRASE", tsudoi: "TSUDOI", tsunagu: "TSUNAGU", shiori: "SHIORI", soroban: "SOROBAN", kagi: "KAGI", tobira: "TOBIRA" }[APP] || APP.toUpperCase();
   var REPORT_TO = "30l0044@ngu.ac.jp";               // 不具合報告の宛先（ビルド時に差し込む。未設定なら宛先なしでメールを開く）
   if (/^__/.test(REPORT_TO)) REPORT_TO = "";
-  var PUBLIC = /[?&](s|p|ci)=/.test(location.search);   // 外部の方の画面（署名・回答・受付）
+  var PUBLIC = /[?&](s|p|ci|tt)=/.test(location.search);   // 外部の方の画面（署名・回答・受付）
   var LS = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
 
@@ -1514,7 +1514,7 @@ function renderRel(id) {
     const d = REL.data[k], items = d ? a.list(d) : null;
     return `<div class="relg"><div class="relh">${a.name}<span>${a.sub}</span></div>${mine.map(l => {
       const x = items && items.find(i => String(i.id) === l.itemId);
-      return `<div class="relr">${x ? `<a href="${esc(a.url(x))}" target="_blank" rel="noopener">${esc(a.t(x))}</a><span class="muted">${esc(a.info(x))}</span>` : `<span>${esc(l.title || l.itemId)}</span><span class="muted">${d ? "見つからないか、見る権限がありません" : "読み込めませんでした"}</span>`}
+      return `<div class="relr">${x ? `<a href="${esc(a.url(x))}" target="_blank" rel="noopener">${esc(a.t(x))}</a><span class="muted">${esc(a.info(x))}</span>${k === "tsudoi" ? `<a class="btn sm" style="margin-left:auto" href="../tsudoi/?e=${encodeURIComponent(x.id)}&tt=1" target="_blank" rel="noopener">進行表</a>` : ""}` : `<span>${esc(l.title || l.itemId)}</span><span class="muted">${d ? "見つからないか、見る権限がありません" : "読み込めませんでした"}</span>`}
         <button class="relx" onclick="App.relDel('${jq(id)}','${k}','${jq(l.itemId)}')" aria-label="紐付けを外す" title="紐付けを外す">×</button></div>`;
     }).join("")}</div>`;
   }).join("");

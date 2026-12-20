@@ -283,6 +283,30 @@ html tr.row:hover td,html .btn.warn:hover,html .btn.ng:hover,html .res .best,htm
 }
 @media print{body::before{display:none}html{background:#fff}}
 /* /theme-gradient */
+.modal.ttm{max-width:1040px;width:calc(100vw - 32px)}
+.ttimp{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:var(--sunken);margin:4px 0 14px;font-size:13px}
+.ttgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}.ttf.w{grid-column:1/-1}.ttf label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 4px}
+.ttbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 8px;font-size:12.5px}.ttbar input{width:auto}
+.ttwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.tttab{width:100%;border-collapse:collapse;min-width:820px}.tttab th{font-size:12px;color:var(--muted);font-weight:600;text-align:left;padding:8px;background:var(--sunken);border-bottom:1px solid var(--line)}
+.tttab td{padding:6px;border-bottom:1px solid var(--line);vertical-align:top}.tttab tr:last-child td{border-bottom:0}
+.tttab input{width:100%;padding:7px 8px;font-size:13.5px}.tttab input[type=checkbox]{width:18px;height:18px;margin-top:8px;accent-color:var(--ai)}
+.tttab .ttgn{margin-top:4px;font-size:12.5px;background:var(--sunken);border-style:dashed}
+.tttab tr.hid td{background:repeating-linear-gradient(135deg,transparent 0 8px,rgba(0,0,0,.025) 8px 16px)}
+.tttime{font-weight:700;font-variant-numeric:tabular-nums;font-size:13.5px;padding:7px 2px 4px;white-space:nowrap}.ttat{font-size:12px !important;padding:4px 6px !important}
+.ttops{white-space:nowrap}.ttops .relx{margin:4px 1px 0}
+.ttguest{margin-top:16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px}.ttguest summary{cursor:pointer;font-weight:700}
+.ttpick{display:grid;gap:6px;max-height:50vh;overflow:auto;margin:8px 0}.ttpick button{all:unset;cursor:pointer;padding:10px 12px;border:1px solid var(--line);border-radius:10px;display:block}
+.ttpick button:hover,.ttpick button:focus-visible{border-color:var(--ai);background:var(--ai-soft)}.ttpick b{display:block;font-size:14px}.ttpick span{font-size:12px;color:var(--muted)}
+.ttlab{display:block;font-size:12.5px;color:var(--muted);margin:0 0 4px}.ttf label.ttchk{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink);margin:10px 0 0;cursor:pointer}.ttchk input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--ai)}
+.ttstyles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.ttstyles button{all:unset;cursor:pointer;border:1.5px solid var(--line);border-radius:12px;padding:8px;text-align:center;background:var(--surface)}
+.ttstyles button[aria-checked=true]{border-color:var(--ai);box-shadow:0 0 0 3px var(--ai-soft)}.ttstyles button:focus-visible{outline:2px solid var(--ai);outline-offset:2px}.ttstyles b{display:block;font-size:13.5px;margin-top:6px}.ttstyles small{display:block;font-size:11px;color:var(--muted);line-height:1.4}
+.thumb{display:grid;gap:4px;height:58px;border-radius:6px;padding:8px 10px;align-content:center;background:#fff;border:1px solid #E1E5EC}.thumb i{display:block;height:4px;border-radius:2px;background:#C9CEDB}.thumb i:first-child{height:7px;width:60%;margin:0 auto 3px;background:#1B2540}
+.th-formal{border:2px double #111}.th-formal i:first-child{background:#111;width:40%}.th-gold{background:#FFFDF7;border:2px solid #B08A3E;outline:1px solid #B08A3E;outline-offset:-5px}.th-gold i{background:#E2CFA2}.th-gold i:first-child{background:#8A6A2C}
+.th-modern{padding:0;align-content:start;overflow:hidden}.th-modern i:first-child{height:20px;width:100%;border-radius:0;background:linear-gradient(120deg,#1F2B4D,#4A55A0);margin:0 0 6px}.th-modern i{margin:0 10px;background:#C9CEEA}
+.ttprev{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:#E9ECF2;padding:16px;max-height:520px;overflow:auto}
+.ttpv{background:#fff;width:210mm;min-height:150mm;zoom:.5;margin:0 auto;box-shadow:0 6px 24px rgba(0,0,0,.12);color:#1B2540;padding:10mm 0}
+@media(max-width:640px){.ttgrid{grid-template-columns:1fr}.ttstyles{grid-template-columns:1fr 1fr}}
 </style>
 
 <style>
@@ -477,7 +501,7 @@ body:has(.jm-load) .busy{display:none}
   var NAME = { ringi: "HANKO", tane: "TANE", utsusu: "UTSUSU", fumi: "FUMI", shirase: "SHIRASE", tsudoi: "TSUDOI", tsunagu: "TSUNAGU", shiori: "SHIORI", soroban: "SOROBAN", kagi: "KAGI", tobira: "TOBIRA" }[APP] || APP.toUpperCase();
   var REPORT_TO = "30l0044@ngu.ac.jp";               // 不具合報告の宛先（ビルド時に差し込む。未設定なら宛先なしでメールを開く）
   if (/^__/.test(REPORT_TO)) REPORT_TO = "";
-  var PUBLIC = /[?&](s|p|ci)=/.test(location.search);   // 外部の方の画面（署名・回答・受付）
+  var PUBLIC = /[?&](s|p|ci|tt)=/.test(location.search);   // 外部の方の画面（署名・回答・受付）
   var LS = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
 
@@ -1143,8 +1167,8 @@ const onToken = safe(async t => {
   draftRestore();
   if (!todoList().length) S.tab = "all";
   render();
-  const open = new URLSearchParams(location.search).get("e");
-  if (open && S.events.some(e => e.id === open)) openEvent(open);
+  const qs0 = new URLSearchParams(location.search), open = qs0.get("e");
+  if (open && S.events.some(e => e.id === open)) { if (qs0.get("tt")) ttOpen(open); else openEvent(open); }
 });
 function logout() { localStorage.removeItem("jichi_session"); S.token = null; S.me = null; window.google?.accounts?.id?.disableAutoSelect(); closeModal(); renderLogin(); }
 function renderLogin() {
@@ -1283,7 +1307,7 @@ function openEvent(id) {
       </tbody><tfoot><tr><td>集計</td>${e.options.map(o => `<td style="font-size:12px">${sym.o} ${cnt(o, "o")}　${sym.t} ${cnt(o, "t")}　${sym.x} ${cnt(o, "x")}</td>`).join("")}<td></td></tr>
       ${manage && e.kind !== "attend" ? `<tr><td></td>${e.options.map(o => `<td>${o.id === e.fixed ? `<span class="pill fix">決定</span>` : `<button class="btn sm" onclick="App.fix('${eid}','${jq(o.id)}')">この日に決定</button>`}</td>`).join("")}<td></td></tr>` : ""}</tfoot></table></div>
     ${left.length ? `<label>まだ答えていない人（${left.length}人）</label><div style="font-size:13.5px">${left.map(x => esc(nameOf(x))).join("、")}</div>` : ""}
-    <div class="actions" style="margin-top:20px">${manage ? `${left.length && e.status !== "fixed" ? `<button class="btn" onclick="App.remind('${eid}')">答えていない人にメールで催促</button>` : ""}
+    <div class="actions" style="margin-top:20px"><button class="btn" onclick="App.tt('${eid}')">進行表</button>${manage ? `${left.length && e.status !== "fixed" ? `<button class="btn" onclick="App.remind('${eid}')">答えていない人にメールで催促</button>` : ""}
       ${e.status === "open" ? `<button class="btn warn" onclick="App.status('${eid}',false)">受付を終了</button>` : `<button class="btn" onclick="App.status('${eid}',true)">受付を再開</button>`}
       <button class="btn primary" onclick="App.ckShow('${eid}')">当日受付（QR）</button><button class="btn" onclick="App.edit('${eid}')">編集</button><button class="btn" onclick="App.csv('${eid}')">CSV</button><button class="btn ng" onclick="App.del('${eid}')">削除</button>` : ""}</div></div>`;
   document.body.appendChild(m);
@@ -1502,8 +1526,264 @@ Object.assign(window.App, {
   ckShow: id => ckShow(id), ckOpen, ckDel, ckBig, ckCsv, ckClose: () => { clearTimeout(CK.t); closeModal(); }, toast,
   ciSend, ciName: v => { CI.name = v; },
 });
+// ===================== 進行表（タイムスケジュール） =====================
+// 予定ごとに1つ。内部用（担当者・備考・参加者つき）と、来賓向け（見せる行だけ・ログイン不要の URL）を作れる。
+const TT = { id: "", data: null, base: 0, canEdit: false, pub: "", by: "" };
+const TANE_API = "https://script.google.com/macros/s/AKfycbx8Y6Bwb2jTqpKlqh_9tFgbb5leBSSIqK_JiONRQMmTyyLpS6Agsok1ZMbjVKJ4xdQmJA/exec";
+const ttToM = v => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(v || "")); return m ? +m[1] * 60 + +m[2] : null; };
+const ttFmt = n => n == null ? "" : Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
+/** 各行の開始・終了（時刻を指定した行はその時刻から、ほかは前の行の終わりから） */
+function ttTimes(d) {
+  let cur = ttToM(d.start); if (cur == null) cur = 540;
+  return d.rows.map(x => { const st = ttToM(x.at) != null ? ttToM(x.at) : cur, en = st + (Number(x.min) || 0); cur = en; return { from: ttFmt(st), to: x.min ? ttFmt(en) : "" }; });
+}
+const WD = "日月火水木金土";
+const ttDate = (o) => { if (!o || !o.date) return o ? optLabel(o) : ""; const d = new Date(o.date + "T00:00:00"); return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日（${WD[d.getDay()]}）${o.start ? "　" + o.start + (o.end ? "〜" + o.end : "〜") : ""}`; };
+function ttEventOpt(e) { return (e.fixed && e.options.find(o => o.id === e.fixed)) || (e.kind === "attend" ? e.options[0] : null); }
+function ttMembers(e) { const o = ttEventOpt(e); if (!o) return ""; return Object.keys(e.answers).filter(k => e.answers[k].a[o.id] === "o").map(k => e.answers[k].name || nameOf(k)).join("、"); }
+function ttBlank(e) {
+  const o = ttEventOpt(e), t = new Date();
+  return { title: e.title, date: ttDate(o), place: e.place, members: ttMembers(e), madeOn: `${t.getFullYear()}年${t.getMonth() + 1}月${t.getDate()}日`, author: S.me.name,
+    start: (o && o.start) || "09:00", rows: [{ min: 15, item: "開会の挨拶と概要説明", owner: "", note: "", pub: true }, { min: 30, item: "", owner: "", note: "", pub: true }, { min: 15, item: "まとめと、TODOの確認", owner: "", note: "", pub: true }],
+    memo: "", stamps: ["委員長", "副委員長", "作成者"], gTitle: "", gNote: "", tane: "" };
+}
+async function ttOpen(id) {
+  let r; try { r = await api("ttGet", { id }, "読み込み中…"); } catch (e) { if (e) toast(e.message); return; }
+  const e = S.events.find(x => x.id === id);
+  TT.id = id; TT.base = r.updatedAt; TT.canEdit = r.canEdit; TT.pub = r.pub; TT.by = r.updatedByName; TT.fresh = !r.data;
+  TT.data = r.data || ttBlank(e);
+  ttRender();
+}
+const ttF = (k, label, o = {}) => `<div class="ttf ${o.wide ? "w" : ""}"><label for="tt-${k}">${label}</label>${o.area ? `<textarea id="tt-${k}" rows="${o.rows || 2}" ${TT.canEdit ? "" : "readonly"} oninput="App.ttSet('${k}',this.value)">${esc(TT.data[k] || "")}</textarea>` : `<input id="tt-${k}" ${o.type ? `type="${o.type}"` : ""} value="${esc(TT.data[k] || "")}" ${TT.canEdit ? "" : "readonly"} oninput="App.ttSet('${k}',this.value)" ${o.ph ? `placeholder="${esc(o.ph)}"` : ""}>`}</div>`;
+function ttRender() {
+  const d = TT.data, e = S.events.find(x => x.id === TT.id), ed = TT.canEdit, tm = ttTimes(d), ro = ed ? "" : "readonly";
+  closeModal();
+  const m = document.createElement("div"); m.className = "modal-bg"; m.id = "modal";
+  m.innerHTML = `<div class="modal ttm" role="dialog" aria-modal="true" aria-labelledby="tt-h">
+    <div class="inline" style="justify-content:space-between;flex-wrap:wrap"><span class="muted" style="font-size:13px">進行表（タイムスケジュール）${TT.by ? `　最後の保存：${esc(TT.by)}` : ""}</span>
+      <div class="inline" style="flex-wrap:wrap"><button class="btn sm" onclick="App.open('${jq(TT.id)}')">予定に戻る</button><button class="btn sm" onclick="App.close()">閉じる</button></div></div>
+    <h2 class="title" id="tt-h">${esc(e ? e.title : "")}</h2>
+    ${TT.fresh ? `<div class="note" style="margin-bottom:12px">まだ進行表はありません。下の内容は${ed ? "予定の情報から作った下書きです。直して「保存」してください" : "見本です"}。</div>` : ""}
+    ${ed ? `<div class="ttimp"><span>取り込む：</span><button class="btn sm" onclick="App.ttFromEvent()">この予定から（日時・場所・出席者）</button><button class="btn sm" onclick="App.ttFromTane()">企画書（TANE）から</button><button class="btn sm" onclick="App.ttTpl()">ひな形から</button></div>` : ""}
+    <div class="ttgrid">${ttF("title", "議題／テーマ", { wide: 1 })}${ttF("date", "日付", { ph: "例：2027年1月15日（金）13:00〜" })}${ttF("place", "開催場所")}${ttF("members", "参加者", { wide: 1, area: 1, rows: 2 })}${ttF("madeOn", "作成日")}${ttF("author", "作成者")}</div>
+    <div class="ttbar"><label for="tt-start">開始時刻</label><input id="tt-start" type="time" value="${esc(d.start)}" ${ro} onchange="App.ttSet('start',this.value,1)"><span class="muted">各行の「分」から時刻を自動で計算します。時刻を決めたい行は、その行の時刻欄に入れてください。</span></div>
+    <div class="ttwrap"><table class="tttab"><thead><tr><th style="width:118px">時刻</th><th style="width:64px">分</th><th>アジェンダ項目</th><th style="width:110px">担当者</th><th>備考</th><th style="width:96px" title="来賓向けの進行表に出す行">来賓に見せる</th>${ed ? `<th style="width:88px"></th>` : ""}</tr></thead><tbody>
+      ${d.rows.map((r, i) => `<tr class="${r.pub === false ? "hid" : ""}"><td><div class="tttime" id="tt-t${i}">${tm[i].from}${tm[i].to ? " - " + tm[i].to : ""}</div>${ed ? `<input type="time" class="ttat" value="${esc(r.at || "")}" aria-label="${i + 1}行目の時刻を指定" title="時刻を指定（空なら前の行の続き）" onchange="App.ttRow(${i},'at',this.value,1)">` : ""}</td>
+        <td><input type="number" min="0" max="600" step="5" value="${r.min || 0}" ${ro} aria-label="${i + 1}行目の分" oninput="App.ttRow(${i},'min',this.value)"></td>
+        <td><input value="${esc(r.item)}" ${ro} aria-label="${i + 1}行目のアジェンダ項目" oninput="App.ttRow(${i},'item',this.value)" placeholder="${i === 0 ? "例：開会の挨拶と概要説明" : ""}">${r.pub !== false ? `<input class="ttgn" value="${esc(r.gn || "")}" ${ro} aria-label="${i + 1}行目の来賓向けの書き方" oninput="App.ttRow(${i},'gn',this.value)" placeholder="来賓向けの書き方（空ならそのまま）">` : ""}</td>
+        <td><input value="${esc(r.owner)}" ${ro} aria-label="${i + 1}行目の担当者" oninput="App.ttRow(${i},'owner',this.value)"></td>
+        <td><input value="${esc(r.note)}" ${ro} aria-label="${i + 1}行目の備考" oninput="App.ttRow(${i},'note',this.value)"></td>
+        <td style="text-align:center"><input type="checkbox" ${r.pub !== false ? "checked" : ""} ${ed ? "" : "disabled"} aria-label="${i + 1}行目を来賓に見せる" onchange="App.ttRow(${i},'pub',this.checked,1)"></td>
+        ${ed ? `<td class="ttops"><button class="relx" aria-label="${i + 1}行目を上へ" ${i ? "" : "disabled"} onclick="App.ttMove(${i},-1)">↑</button><button class="relx" aria-label="${i + 1}行目を下へ" ${i < d.rows.length - 1 ? "" : "disabled"} onclick="App.ttMove(${i},1)">↓</button><button class="relx" aria-label="${i + 1}行目を消す" onclick="App.ttDel(${i})">×</button></td>` : ""}</tr>`).join("")}
+    </tbody></table></div>
+    ${ed ? `<div class="inline" style="margin-top:8px;flex-wrap:wrap"><button class="btn sm" onclick="App.ttAdd()">＋ 行を足す</button><button class="btn sm" onclick="App.ttAdd('休憩',10)">＋ 休憩</button><span class="muted" style="font-size:12.5px">終わりの時刻：<b id="tt-end">${tm.length ? (tm[tm.length - 1].to || tm[tm.length - 1].from) : "—"}</b></span></div>` : ""}
+    <div class="ttgrid" style="margin-top:14px">${ttF("memo", "備考", { wide: 1, area: 1, rows: 3 })}
+      <div class="ttf w"><label>印刷したときの右下の欄（承認印など）</label><div class="inline">${[0, 1, 2].map(i => `<input style="max-width:120px" value="${esc((d.stamps || [])[i] || "")}" ${ro} aria-label="右下の欄 ${i + 1}" oninput="App.ttStamp(${i},this.value)">`).join("")}</div></div></div>
+    <details class="ttguest" ${TT.pub ? "open" : ""}><summary>来賓向けの進行表</summary>
+      <p class="muted" style="font-size:13px;margin:6px 0 10px">「来賓に見せる」にした行だけを、時刻と項目で出します。担当者・備考・参加者は出ません。項目は「来賓向けの書き方」があればそちらを使います。</p>
+      <label style="display:block;font-size:12.5px;color:var(--muted);margin:0 0 6px">デザイン</label>
+      <div class="ttstyles" role="radiogroup" aria-label="来賓向けのデザイン">${TT_STYLES.map(([k, n, sub]) => `<button type="button" role="radio" aria-checked="${(d.gStyle || "simple") === k}" ${ed ? "" : "disabled"} onclick="App.ttSet('gStyle','${k}');App.ttRe()"><span class="thumb th-${k}"><i></i><i></i><i></i></span><b>${n}</b><small>${sub}</small></button>`).join("")}</div>
+      <div class="ttgrid" style="margin-top:12px">${ttF("gTitle", "来賓向けの題名（空なら議題）", { wide: 1, ph: "例：第10回 名古屋学生自治会 交流会 次第" })}${ttF("gHost", "主催者名（空なら「名古屋学生自治会執行委員会」）")}
+        <div class="ttf"><span class="ttlab">時刻</span><label class="ttchk"><input type="checkbox" ${d.gTime !== false ? "checked" : ""} ${ed ? "" : "disabled"} onchange="App.ttSet('gTime',this.checked);App.ttRe()"><span>時刻を出す（式次第では出さないことも多いです）</span></label></div>
+        ${ttF("gNote", "ご案内（下に出る文）", { wide: 1, area: 1, rows: 2, ph: "例：お車でお越しの方は、正門の受付でお申し出ください。" })}</div>
+      <div class="ttprev" aria-label="来賓向けのプレビュー">${ttGuestDoc(ttGuestData(d), "preview")}</div>
+      <div class="inline" style="flex-wrap:wrap;margin-top:8px"><button class="btn sm primary" onclick="App.ttPrint(true)">来賓向けを印刷・PDF</button>
+        ${ed ? (TT.pub ? `<button class="btn sm" onclick="App.ttCopy()">来賓向けのURLをコピー</button><button class="btn sm warn" onclick="App.ttPub(false)">URLでの公開をやめる</button>` : `<button class="btn sm" onclick="App.ttPub(true)">URLで公開する（ログイン不要）</button>`) : ""}</div>
+      ${TT.pub ? `<p class="muted" style="font-size:12px;margin:8px 0 0;word-break:break-all">${esc(APP_URL + "?tt=" + TT.pub)}<br>このURLを知っている人は、ログインせずに来賓向けの進行表を見られます。保存した内容がそのまま出ます。</p>` : ""}
+    </details>
+    <div class="actions" style="margin-top:18px">${ed ? `<button class="btn" onclick="App.ttTplSave()">ひな形として保存</button>` : ""}<button class="btn" onclick="App.ttPrint(false)">内部用を印刷・PDF</button>${ed ? `<button class="btn primary" onclick="App.ttSave()">保存</button>` : ""}</div>
+  </div>`;
+  m.onclick = ev => { if (ev.target === m && (!TT.dirty || confirm("保存していない変更があります。閉じてもよろしいですか？"))) { TT.dirty = false; m.remove(); } };
+  document.body.appendChild(m);
+}
+function ttRefreshTimes() {
+  const tm = ttTimes(TT.data);
+  tm.forEach((t, i) => { const el = document.getElementById("tt-t" + i); if (el) el.textContent = t.from + (t.to ? " - " + t.to : ""); });
+  const end = document.getElementById("tt-end"); if (end) end.textContent = tm.length ? (tm[tm.length - 1].to || tm[tm.length - 1].from) : "—";
+}
+const ttSave = safe(async () => {
+  const r = await api("ttSave", { id: TT.id, data: TT.data, base: TT.base }, "保存しています…");
+  TT.base = r.updatedAt; TT.by = r.updatedByName; TT.pub = r.pub; TT.data = r.data; TT.fresh = false; TT.dirty = false; ttRender(); toast("進行表を保存しました");
+});
+const ttPub = safe(async on => {
+  if (on && (TT.dirty || TT.fresh)) { if (!confirm("先に進行表を保存してから公開します。よろしいですか？")) return; await ttSave(); }
+  if (!on && !confirm("来賓向けのURLを使えなくします。もう一度公開すると、新しいURLになります。よろしいですか？")) return;
+  const r = await api("ttPub", { id: TT.id, on }, on ? "公開しています…" : "公開をやめています…");
+  TT.pub = r.pub; ttRender(); toast(on ? "来賓向けのURLを作りました" : "公開をやめました");
+});
+function ttFromEvent() {
+  const e = S.events.find(x => x.id === TT.id), o = ttEventOpt(e);
+  if (!confirm("日付・開催場所・参加者（出席と答えた人）を、この予定の今の情報で置き換えます。よろしいですか？")) return;
+  Object.assign(TT.data, { date: ttDate(o), place: e.place || TT.data.place, members: ttMembers(e) });
+  if (o && o.start) TT.data.start = o.start;
+  TT.dirty = true; ttRender(); toast("予定の情報を取り込みました");
+}
+/** TANE（企画書）の API を、同じログインのまま呼ぶ */
+async function taneCall(action, payload) {
+  const res = await fetch(TANE_API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action, payload, session: localStorage.getItem("jichi_session") }) });
+  const j = await res.json(); if (!j.ok) throw new Error(j.error === "NOT_MEMBER" ? "企画書（TANE）を使う権限がありません" : j.error); return j.data;
+}
+/** 企画書の「タイムテーブル」の文から行を作る（「13:00 開会」「13:00〜13:30 開会」など） */
+function ttParse(text) {
+  const out = [];
+  String(text || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean).forEach(l => {
+    const m = /^(\d{1,2})[:：](\d{2})\s*(?:[〜~～\-ー－]\s*(?:(\d{1,2})[:：](\d{2}))?)?\s*[　\s・:：]*(.*)$/.exec(l);
+    if (m) out.push({ at: `${+m[1]}:${m[2]}`, end: m[3] ? `${+m[3]}:${m[4]}` : "", item: m[5] || "", owner: "", note: "", pub: true });
+    else if (out.length && !out[out.length - 1].item) out[out.length - 1].item = l;
+    else out.push({ at: "", end: "", item: l, owner: "", note: "", pub: true });
+  });
+  out.forEach((r, i) => { const a = ttToM(r.at), b = ttToM(r.end) ?? ttToM((out.slice(i + 1).find(x => x.at) || {}).at); r.min = a != null && b != null && b > a ? b - a : (a != null ? 0 : 15); delete r.end; });
+  if (out.length && out[0].at) { out.forEach((r, i) => { if (i && r.at) { const p = out[i - 1], pe = ttToM(p.at) != null ? ttToM(p.at) + p.min : null; if (pe === ttToM(r.at)) r.at = ""; } }); }
+  return out;
+}
+const ttFromTane = safe(async () => {
+  busy("企画書を読み込んでいます…"); let d; try { d = await taneCall("list", {}); } finally { unbusy(); }
+  const list = (d.proposals || []).filter(p => p.status !== "draft" || p.applicantEmail === S.me.email).sort((a, b) => String(b.eventDate || "").localeCompare(String(a.eventDate || "")));
+  if (!list.length) return toast("取り込める企画書がありません");
+  const ov = document.createElement("div"); ov.className = "ux-ov"; ov.style.zIndex = 10070;
+  ov.innerHTML = `<div class="ux-box" role="dialog" aria-modal="true" aria-labelledby="tt-pk"><h2 id="tt-pk">企画書から取り込む</h2><p>議題・実施日・場所と、企画書の「タイムテーブル」を取り込みます。</p>
+    <div class="ttpick">${list.slice(0, 40).map((p, i) => `<button type="button" data-i="${i}"><b>${esc(p.title || "（無題）")}</b><span>${esc(p.no || "")}　${esc(p.eventDate || "実施日未定")}　${esc((p.data || {}).place || "")}${TT.data.tane === p.id ? "　（前に取り込んだもの）" : ""}</span></button>`).join("")}</div>
+    <div class="ux-acts"><button type="button" data-x>やめる</button></div></div>`;
+  document.body.appendChild(ov);
+  const close = () => ov.remove();
+  ov.querySelector("[data-x]").onclick = close; ov.onclick = ev => { if (ev.target === ov) close(); };
+  ov.querySelectorAll("[data-i]").forEach(b => b.onclick = () => {
+    const p = list[+b.dataset.i], pd = p.data || {}, rows = ttParse(pd.timetable);
+    let mode = "replace";
+    if (rows.length && TT.data.rows.some(r => r.item.trim())) mode = confirm(`企画書のタイムテーブル（${rows.length}行）で、今の行を置き換えますか？\n「キャンセル」を押すと、今の行の後ろに足します。`) ? "replace" : "append";
+    const dt = p.eventDate ? (() => { const x = new Date(p.eventDate + "T00:00:00"); return `${x.getFullYear()}年${x.getMonth() + 1}月${x.getDate()}日（${WD[x.getDay()]}）`; })() : TT.data.date;
+    Object.assign(TT.data, { title: p.title || TT.data.title, date: dt, place: pd.place || TT.data.place, tane: p.id });
+    if (rows.length) { if (rows[0].at && mode === "replace") { TT.data.start = rows[0].at; rows[0].at = ""; } TT.data.rows = mode === "replace" ? rows : TT.data.rows.concat(rows); }
+    if (pd.pmName && !/PM：/.test(TT.data.memo)) TT.data.memo = (TT.data.memo ? TT.data.memo + "\n" : "") + `企画書 ${p.no || ""}　PM：${pd.pmName}`;
+    close(); TT.dirty = true; ttRender(); toast(rows.length ? `企画書から取り込みました（${rows.length}行）` : "企画書から取り込みました（タイムテーブルは空でした）");
+  });
+  setTimeout(() => ov.querySelector("[data-i]")?.focus(), 0);
+});
+const ttTpl = safe(async () => {
+  const all = (await api("tplList", {}, "ひな形を読み込んでいます…")).filter(t => t.data && t.data.tt);
+  if (!all.length) return toast("進行表のひな形はまだありません。「ひな形として保存」で作れます");
+  const ov = document.createElement("div"); ov.className = "ux-ov"; ov.style.zIndex = 10070;
+  ov.innerHTML = `<div class="ux-box" role="dialog" aria-modal="true" aria-labelledby="tt-tp"><h2 id="tt-tp">ひな形から作る</h2><p>行（項目・分・担当者・備考）と右下の欄を、ひな形で置き換えます。</p>
+    <div class="ttpick">${all.map((t, i) => `<button type="button" data-i="${i}"><b>${esc(t.name)}</b><span>${t.data.tt.rows.length}行　${esc(t.byName || "")}</span></button>`).join("")}</div><div class="ux-acts"><button type="button" data-x>やめる</button></div></div>`;
+  document.body.appendChild(ov);
+  const close = () => ov.remove(); ov.querySelector("[data-x]").onclick = close; ov.onclick = ev => { if (ev.target === ov) close(); };
+  ov.querySelectorAll("[data-i]").forEach(b => b.onclick = () => { const t = all[+b.dataset.i].data.tt; TT.data.rows = JSON.parse(JSON.stringify(t.rows)); if (t.start) TT.data.start = t.start; if (t.stamps) TT.data.stamps = t.stamps.slice(); close(); TT.dirty = true; ttRender(); toast("ひな形を使いました"); });
+});
+const ttTplSave = safe(async () => {
+  const name = prompt("ひな形の名前（例：定例会議、新入生歓迎会）", TT.data.title || ""); if (!name || !name.trim()) return;
+  await api("tplSave", { name: "進行表：" + name.trim(), data: { tt: { rows: TT.data.rows.map(r => ({ min: r.min, item: r.item, owner: r.owner, note: r.note, pub: r.pub, gn: r.gn || "" })), start: TT.data.start, stamps: TT.data.stamps } } }, "保存しています…");
+  toast("ひな形を保存しました");
+});
+/** 印刷（内部用：見本の形の A4 ／ 来賓向け：見せる行だけ） */
+function ttPrint(guest) {
+  const d = TT.data, tm = ttTimes(d), w = window.open("", "_blank"); if (!w) return toast("ポップアップを許可してください");
+  w.document.write(ttDoc(d, tm, guest)); w.document.close(); setTimeout(() => { try { w.focus(); w.print(); } catch (e) {} }, 400);
+}
+function ttDoc(d, tm, guest, onScreen) {
+  const e = esc, css = `@page{size:A4;margin:16mm 14mm}*{box-sizing:border-box}body{font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;color:#111;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    table{border-collapse:collapse;width:100%}td,th{border:1.4px solid #777;padding:7px 8px;font-size:12.5pt;font-weight:400;vertical-align:middle}`;
+  if (!guest) {
+    const rows = d.rows.map((r, i) => `<tr><td class="c">${tm[i].from}${tm[i].to ? " - " + tm[i].to : ""}</td><td>${e(r.item)}</td><td class="c">${e(r.owner)}</td><td>${e(r.note)}</td></tr>`);
+    while (rows.length < 15) rows.push(`<tr><td>&nbsp;</td><td></td><td></td><td></td></tr>`);
+    return `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>${e(d.title)} タイムスケジュール</title><style>${css}
+      .hd{display:flex;justify-content:space-between;align-items:flex-end;margin:0 0 16px}.hd h1{font-size:21pt;margin:0;font-weight:800;letter-spacing:.02em}.hd .m{font-size:11pt;line-height:2;min-width:44mm}
+      .info td:first-child{width:23%;text-align:center}.info td{height:11mm}.info .mem td{height:22mm}.ag{margin-top:7mm}.ag th{text-align:center;height:10mm}.ag td{height:9.4mm}.c{text-align:center;white-space:nowrap}
+      .ft{display:grid;grid-template-columns:1fr 66mm;margin-top:7mm;border:1.4px solid #777}.ft .memo{padding:6px 8px;font-size:11.5pt;min-height:22mm;white-space:pre-wrap;border-right:1.4px solid #777}
+      .st{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:8mm 1fr}.st div{border-left:1.4px solid #777;font-size:9.5pt;text-align:center;display:flex;align-items:center;justify-content:center}.st div:nth-child(-n+3){border-bottom:1.4px solid #777}.st div:nth-child(3n+1){border-left:0}</style></head><body>
+      <div class="hd"><h1>${e(d.title || "")}　タイムスケジュール</h1><div class="m">作成日: ${e(d.madeOn)}<br>作成者: ${e(d.author)}</div></div>
+      <table class="info"><tr><td>議題 / テーマ</td><td>${e(d.title)}</td></tr><tr><td>日付</td><td>${e(d.date)}</td></tr><tr><td>開催場所</td><td>${e(d.place)}</td></tr><tr class="mem"><td>参加者</td><td style="font-size:11pt">${e(d.members)}</td></tr></table>
+      <table class="ag"><thead><tr><th style="width:23%">時刻</th><th>アジェンダ項目</th><th style="width:13%">担当者</th><th style="width:27%">備考</th></tr></thead><tbody>${rows.join("")}</tbody></table>
+      <div class="ft"><div class="memo">備考:${d.memo ? "\n" + e(d.memo) : ""}</div><div class="st">${[0, 1, 2].map(i => `<div>${e((d.stamps || [])[i] || "")}</div>`).join("")}<div></div><div></div><div></div></div></div></body></html>`;
+  }
+  return ttGuestDoc(ttGuestData(d), onScreen);
+}
+const TT_STYLES = [["simple", "シンプル", "線で区切った、いつもの形"], ["formal", "式次第", "明朝・漢数字の、格式ある形"], ["gold", "華やか", "金の二重枠と飾り"], ["modern", "モダン", "色の帯と時間の線"]];
+function ttGuestData(d) {
+  const tm = ttTimes(d);
+  const rows = d.rows.map((r, i) => ({ r, t: tm[i] })).filter(x => x.r.pub !== false && (x.r.item || x.r.gn));
+  return { title: d.gTitle || d.title, date: d.date, place: d.place, note: d.gNote, rows: rows.map(x => ({ from: x.t.from, to: x.t.to, item: x.r.item, gn: x.r.gn })),
+    org: d.gHost || "名古屋学生自治会執行委員会", style: d.gStyle || "simple", time: d.gTime !== false };
+}
+/** 来賓向けの見た目（印刷と、URL で開いた画面と、プレビューで共通）。g.style：simple / formal / gold / modern */
+const KANJI = n => { const d = "〇一二三四五六七八九"; if (n <= 10) return n === 10 ? "十" : d[n]; if (n < 20) return "十" + d[n - 10]; return (n >= 20 ? d[Math.floor(n / 10)] : "") + "十" + (n % 10 ? d[n % 10] : ""); };
+function ttGuestDoc(g, mode) {
+  const e = esc, st = g.style || "simple", showT = g.time !== false;
+  const sub = [g.date, g.place].filter(Boolean).map(e);
+  const time = x => showT && x.from ? `<span class="t">${e(x.from)}${x.to ? `<small>〜${e(x.to)}</small>` : ""}</span>` : "";
+  let body;
+  if (st === "formal") {
+    body = `<div class="gs formal"><p class="fh">${e(g.title || "")}</p><h1>次　第</h1><p class="sub">${sub.join("<br>")}</p>
+      <ol class="prog">${g.rows.map((x, i) => `<li><span class="n">${KANJI(i + 1)}、</span><span class="i">${e(x.gn || x.item)}</span>${showT && x.from ? `<span class="t">${e(x.from)}</span>` : ""}</li>`).join("")}</ol>
+      ${g.note ? `<p class="gnote">${e(g.note)}</p>` : ""}<p class="org">${e(g.org)}</p></div>`;
+  } else if (st === "gold") {
+    body = `<div class="gs gold"><div class="fr"><div class="orn">❖</div><p class="org">${e(g.org)}</p><h1>${e(g.title || "")}</h1><div class="rule"><span>◆</span></div><p class="sub">${sub.join("　｜　")}</p>
+      <ol class="prog">${g.rows.map(x => `<li>${time(x)}<span class="i">${e(x.gn || x.item)}</span></li>`).join("")}</ol>
+      ${g.note ? `<p class="gnote">${e(g.note)}</p>` : ""}<div class="orn b">❖</div></div></div>`;
+  } else if (st === "modern") {
+    body = `<div class="gs modern"><div class="band"><p class="org">${e(g.org)}</p><h1>${e(g.title || "")}</h1><p class="sub">${sub.join("　／　")}</p></div>
+      <ol class="prog ${showT ? "" : "nt"}">${g.rows.map(x => `<li>${time(x)}<span class="dot"></span><span class="i">${e(x.gn || x.item)}</span></li>`).join("")}</ol>
+      ${g.note ? `<p class="gnote">${e(g.note)}</p>` : ""}</div>`;
+  } else {
+    body = `<div class="gs simple"><p class="org">${e(g.org)}</p><h1>${e(g.title || "")}</h1><p class="sub">${sub.join("　｜　")}</p>
+      <ol class="prog ${showT ? "" : "nt"}">${g.rows.map(x => `<li>${time(x)}<span class="i">${e(x.gn || x.item)}</span></li>`).join("")}</ol>
+      ${g.note ? `<p class="gnote">${e(g.note)}</p>` : ""}${showT ? `<p class="ft">※ 時刻は目安です。進行により前後することがあります。</p>` : ""}</div>`;
+  }
+  const css = `.gs{max-width:170mm;margin:0 auto;font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;color:#1B2540;box-sizing:border-box}
+    .gs h1{margin:0;font-weight:700;line-height:1.5;text-align:center;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}.gs .sub{text-align:center;margin:0}.gs ol{list-style:none;padding:0;margin:0}
+    .gs .t{font-variant-numeric:tabular-nums;font-weight:600}.gs .t small{display:block;font-size:.72em;font-weight:400;opacity:.75}.gs .gnote{white-space:pre-wrap;line-height:1.8}
+    /* シンプル */
+    .simple{padding:6mm 4mm}.simple .org{font-size:11pt;letter-spacing:.1em;margin:0 0 10mm;color:#4A5470;text-align:center}.simple h1{font-size:22pt;margin-bottom:4mm}.simple .sub{font-size:12pt;margin-bottom:12mm;color:#2E3A57}
+    .simple .prog{border-top:1.2px solid #1B2540}.simple .prog li{display:grid;grid-template-columns:34mm 1fr;gap:6mm;padding:5mm 2mm;border-bottom:.8px solid #B9C0CF;align-items:baseline}.simple .prog.nt li{grid-template-columns:1fr}
+    .simple .t{font-size:14pt}.simple .i{font-size:14pt;line-height:1.6}.simple .gnote{margin:10mm 0 0;font-size:11.5pt;padding:4mm 5mm;border:1px solid #B9C0CF;border-radius:2mm}.simple .ft{margin:8mm 0 0;font-size:10pt;color:#4A5470;text-align:right}
+    /* 式次第 */
+    .formal{padding:14mm 10mm;color:#111;border:1.6px solid #111;outline:.6px solid #111;outline-offset:-3.2mm}
+    .formal .fh{text-align:center;font-size:15pt;margin:4mm 0 6mm;letter-spacing:.08em}.formal h1{font-size:30pt;letter-spacing:.4em;margin:0 0 6mm;padding-left:.4em}.formal .sub{font-size:12pt;line-height:1.9;margin-bottom:12mm}
+    .formal .prog{margin:0 auto;max-width:120mm}.formal .prog li{display:grid;grid-template-columns:16mm 1fr auto;align-items:baseline;padding:4.2mm 0;font-size:16pt;letter-spacing:.06em;border-bottom:.6px dotted #888}
+    .formal .n{font-weight:600}.formal .t{font-size:11pt;font-weight:400;color:#444;letter-spacing:0}.formal .gnote{margin:12mm auto 0;max-width:130mm;font-size:11.5pt}.formal .org{text-align:right;font-size:13pt;margin:14mm 4mm 0;letter-spacing:.1em}
+    /* 華やか */
+    .gold{padding:7mm;background:#FFFDF7}.gold .fr{border:2.4px solid #B08A3E;outline:1px solid #B08A3E;outline-offset:-3.4mm;padding:14mm 12mm 10mm;position:relative;
+      background:linear-gradient(#B08A3E,#B08A3E) left 4mm top 4mm/7mm .8px no-repeat,linear-gradient(#B08A3E,#B08A3E) left 4mm top 4mm/.8px 7mm no-repeat,linear-gradient(#B08A3E,#B08A3E) right 4mm top 4mm/7mm .8px no-repeat,linear-gradient(#B08A3E,#B08A3E) right 4mm top 4mm/.8px 7mm no-repeat,linear-gradient(#B08A3E,#B08A3E) left 4mm bottom 4mm/7mm .8px no-repeat,linear-gradient(#B08A3E,#B08A3E) left 4mm bottom 4mm/.8px 7mm no-repeat,linear-gradient(#B08A3E,#B08A3E) right 4mm bottom 4mm/7mm .8px no-repeat,linear-gradient(#B08A3E,#B08A3E) right 4mm bottom 4mm/.8px 7mm no-repeat}
+    .gold .orn{text-align:center;color:#B08A3E;font-size:16pt;line-height:1}.gold .orn.b{margin-top:10mm}.gold .org{text-align:center;font-size:10.5pt;letter-spacing:.24em;color:#8A6A2C;margin:4mm 0 6mm}
+    .gold h1{font-size:22pt;color:#2A2416;letter-spacing:.04em}.gold .rule{display:flex;align-items:center;gap:4mm;margin:6mm 18mm;color:#B08A3E;font-size:9pt}.gold .rule::before,.gold .rule::after{content:"";flex:1;height:.8px;background:#B08A3E}
+    .gold .sub{font-size:12pt;color:#4A3F28;margin-bottom:10mm}.gold .prog{margin:0 auto;max-width:130mm}.gold .prog li{display:grid;grid-template-columns:26mm 1fr;gap:7mm;align-items:baseline;padding:4.4mm 0;font-size:15pt;color:#2A2416;border-bottom:.6px solid rgba(176,138,62,.45)}.gold .prog li:not(:has(.t)){grid-template-columns:1fr;text-align:center}
+    .gold .prog li:last-child{border-bottom:0}.gold .t{color:#8A6A2C;font-size:13pt;text-align:right}.gold .gnote{margin:9mm 6mm 0;font-size:11pt;color:#4A3F28;text-align:center}
+    /* モダン */
+    .modern{font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;padding:0 0 8mm}.modern .band{background:linear-gradient(120deg,#1F2B4D,#4A55A0);color:#fff;padding:12mm 12mm 10mm;border-radius:0 0 6mm 6mm}
+    .modern .org{margin:0 0 5mm;font-size:10pt;letter-spacing:.2em;opacity:.85}.modern h1{text-align:left;font-size:24pt;font-weight:800;letter-spacing:.02em}.modern .sub{text-align:left;font-size:12pt;margin-top:3mm;opacity:.92}
+    .modern .prog{margin:10mm 12mm 0;position:relative}.modern .prog li{display:grid;grid-template-columns:24mm 8mm 1fr;align-items:start;padding:3.6mm 0;font-size:14pt}.modern .prog.nt li{grid-template-columns:8mm 1fr}
+    .modern .prog::before{content:"";position:absolute;top:6mm;bottom:6mm;left:28mm;width:1.4px;background:#C9CEEA}.modern .prog.nt::before{left:4mm}
+    .modern .dot{width:3.4mm;height:3.4mm;border-radius:50%;background:#4A55A0;margin:1.8mm auto 0;position:relative;box-shadow:0 0 0 1.4mm #fff}.modern .t{color:#4A55A0;font-size:13pt}.modern .i{font-weight:600;line-height:1.55}
+    .modern .gnote{margin:8mm 12mm 0;font-size:11pt;background:#EEF0FA;border-radius:3mm;padding:4mm 5mm;color:#2E3A57}`;
+  if (mode === "preview") return `<div class="ttpv"><style>${css}</style>${body}</div>`;
+  if (mode) return `<style>${css}@media screen{.gs{background:#fff;border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.08);overflow:hidden}.gs.simple{padding:36px 26px}.gs.simple .prog li{grid-template-columns:90px 1fr;gap:14px}.gs.formal{padding:40px 24px}}@media print{.noprint{display:none}}</style>${body}`;
+  return `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>${e(g.title || "")}</title><style>@page{size:A4;margin:14mm}body{margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}${css}</style></head><body>${body}</body></html>`;
+}
+/** 来賓向けの URL を開いた人の画面（ログイン不要） */
+async function bootTimetable(t) {
+  $app.innerHTML = `<div class="center muted">読み込み中…</div>`;
+  try {
+    const g = await pubCall("pubTimetable", { t });
+    document.title = g.title || "進行表";
+    $app.innerHTML = `<div style="max-width:760px;margin:0 auto;padding:28px 16px 60px">${ttGuestDoc(g, true)}<div class="noprint" style="text-align:center;margin-top:18px"><button class="btn" onclick="window.print()">印刷・PDFで保存</button></div></div>`;
+  } catch (e) {
+    $app.innerHTML = `<div class="center"><div class="login"><div class="seal">${SEAL}</div><h2>進行表を表示できません</h2><p>${esc(e.message || "")}</p><p class="muted" style="font-size:12.5px">URLが正しいか、送ってくれた方にご確認ください。</p></div></div>`;
+  }
+}
+Object.assign(window.App, {
+  tt: id => ttOpen(id), ttSave, ttPub, ttFromEvent, ttFromTane, ttTpl, ttTplSave, ttPrint,
+  ttSet: (k, v, re) => { TT.data[k] = v; TT.dirty = true; if (re) ttRefreshTimes(); clearTimeout(TT.pt); TT.pt = setTimeout(() => window.App.ttRe(), 250); },
+  ttRow: (i, k, v, re) => { const r = TT.data.rows[i]; if (!r) return; r[k] = k === "min" ? Math.max(0, Number(v) || 0) : v; TT.dirty = true; if (k === "pub") ttRender(); else if (k === "min" || k === "at" || re) ttRefreshTimes(); clearTimeout(TT.pt); TT.pt = setTimeout(() => window.App.ttRe(), 250); },
+  ttStamp: (i, v) => { TT.data.stamps = TT.data.stamps || []; TT.data.stamps[i] = v; TT.dirty = true; },
+  ttAdd: (item, min) => { TT.data.rows.push({ min: min || 15, item: item || "", owner: "", note: "", pub: true }); TT.dirty = true; ttRender(); const ins = document.querySelectorAll(".tttab tbody tr:last-child input:not([type=time]):not([type=number])"); ins[0]?.focus(); },
+  ttDel: i => { const r = TT.data.rows[i]; if ((r.item || r.owner || r.note) && !confirm(`「${r.item || "この行"}」を消します。よろしいですか？`)) return; TT.data.rows.splice(i, 1); TT.dirty = true; ttRender(); },
+  ttMove: (i, d) => { const a = TT.data.rows, j = i + d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; TT.dirty = true; ttRender(); },
+  ttRe: () => { const pv = document.querySelector(".ttprev"); document.querySelectorAll(".ttstyles [role=radio]").forEach(b => b.setAttribute("aria-checked", b.getAttribute("onclick").includes("'" + (TT.data.gStyle || "simple") + "'"))); if (pv) pv.innerHTML = ttGuestDoc(ttGuestData(TT.data), "preview"); },
+  ttCopy: () => navigator.clipboard.writeText(APP_URL + "?tt=" + TT.pub).then(() => toast("来賓向けのURLをコピーしました")),
+});
 const pubId = new URLSearchParams(location.search).get("p"), ciCode = new URLSearchParams(location.search).get("ci");
-if (ciCode) bootCheckin(ciCode);
+const ttCode = new URLSearchParams(location.search).get("tt");
+if (ttCode && ttCode.includes(".")) bootTimetable(ttCode);
+else if (ciCode) bootCheckin(ciCode);
 else if (pubId) bootGuest(pubId);
 else { if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {}); boot(); }
 </script>
