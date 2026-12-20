@@ -291,6 +291,7 @@ html tr.row:hover td,html .btn.warn:hover,html .btn.ng:hover,html .csvprev tr.ba
 }
 @media print{body::before{display:none}html{background:#fff}}
 /* /theme-gradient */
+.nickb{border:0;background:none;color:var(--muted);cursor:pointer;font-size:13px;padding:2px 6px;margin-left:2px;border-radius:6px;line-height:1}.nickb:hover,.nickb:focus-visible{background:var(--sunken,rgba(0,0,0,.06));color:var(--ink)}.mx td.who .wl{display:flex;align-items:center;gap:2px}
 </style>
 
 <style>
@@ -477,7 +478,7 @@ body:has(.jm-load) .busy{display:none}
   var NAME = { ringi: "HANKO", tane: "TANE", utsusu: "UTSUSU", fumi: "FUMI", shirase: "SHIRASE", tsudoi: "TSUDOI", tsunagu: "TSUNAGU", shiori: "SHIORI", soroban: "SOROBAN", kagi: "KAGI", tobira: "TOBIRA" }[APP] || APP.toUpperCase();
   var REPORT_TO = "30l0044@ngu.ac.jp";               // 不具合報告の宛先（ビルド時に差し込む。未設定なら宛先なしでメールを開く）
   if (/^__/.test(REPORT_TO)) REPORT_TO = "";
-  var PUBLIC = /[?&](s|p|ci)=/.test(location.search);   // 外部の方の画面（署名・回答・受付）
+  var PUBLIC = /[?&](s|p|ci|tt)=/.test(location.search);   // 外部の方の画面（署名・回答・受付）
   var LS = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
 
@@ -1135,14 +1136,15 @@ function renderLogin() {
 function people() {
   const map = new Map();
   APPS.forEach(a => (S.data[a.key]?.users || []).forEach(u => {
-    const p = map.get(u.email) || { email: u.email, name: "", type: u.type, roles: {} };
+    const p = map.get(u.email) || { email: u.email, name: "", nick: "", type: u.type, roles: {} };
     if (u.name && !p.name) p.name = u.name;
+    if (u.nick && !p.nick) p.nick = u.nick;
     p.roles[a.key] = u.role; if (u.type === "group") p.type = "group";
     map.set(u.email, p);
   }));
   const q = S.q.trim().toLowerCase();
-  return [...map.values()].filter(p => !q || (p.email + p.name).toLowerCase().includes(q))
-    .sort((a, b) => (b.email === OWNER) - (a.email === OWNER) || (a.type === "group") - (b.type === "group") || (a.name || a.email).localeCompare(b.name || b.email, "ja"));
+  return [...map.values()].filter(p => !q || (p.email + p.name + p.nick).toLowerCase().includes(q))
+    .sort((a, b) => (b.email === OWNER) - (a.email === OWNER) || (a.type === "group") - (b.type === "group") || (a.nick || a.name || a.email).localeCompare(b.nick || b.name || b.email, "ja"));
 }
 const roleSelect = (a, p) => {
   const cur = p ? p.roles[a.key] || "" : "";
@@ -1168,15 +1170,16 @@ function render() {
       <div class="card"><h2>メンバーを追加</h2>
         <p class="muted" style="margin:0;font-size:13px">メールアドレスは改行で区切ると複数まとめて追加できます。使うアプリだけ役職を選んでください。Googleグループのアドレスを入れると、グループのメンバー全員が使えます。</p>
         <div class="grid2"><div><label for="n-emails">メールアドレス</label><textarea id="n-emails" style="min-height:64px" placeholder="taro@gmail.com&#10;hanako@gmail.com" data-suggest="emails" autocomplete="off"></textarea></div>
-        <div><label for="n-type">種類</label><select id="n-type"><option value="user">個人（Googleアカウント）</option><option value="group">Googleグループ（メンバー全員）</option></select></div></div>
+        <div><label for="n-nick">ニックネーム（任意・1人だけ追加するとき）</label><input id="n-nick" maxlength="20" placeholder="例：おぎ／28期卒業生" autocomplete="off">
+        <label for="n-type" style="margin-top:10px">種類</label><select id="n-type"><option value="user">個人（Googleアカウント）</option><option value="group">Googleグループ（メンバー全員）</option></select></div></div>
         <div class="grid2" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr))">${APPS.map(a => `<div><label>${a.name}（${a.sub}）</label>${roleSelect(a, null)}</div>`).join("")}</div>
         <div class="actions"><button class="btn primary" onclick="App.add()">追加する</button></div></div>
       ${csvCard()}
       <div class="card"><div class="toolbar"><h2 style="margin:0">登録されている人（${list.length}）</h2>
         <input style="max-width:260px" placeholder="名前・メールで絞り込み" value="${esc(S.q)}" oninput="App.search(this.value)" id="q"></div>
-        <p class="muted" style="margin:0 0 8px;font-size:12px">役職を変えるとすぐ各アプリに反映されます。「—（使わない）」にするとそのアプリから外れます。表示名は各アプリにログインしたときのGoogleアカウント名です。</p>
+        <p class="muted" style="margin:0 0 8px;font-size:12px">役職を変えるとすぐ各アプリに反映されます。「—（使わない）」にするとそのアプリから外れます。「✎」でニックネームを付けると、各アプリではその名前で表示されます（付けていない人はGoogleアカウントの名前）。</p>
         ${list.length ? `<div class="mxwrap"><table class="mx"><thead><tr><th>名前・メール</th>${head}<th></th></tr></thead><tbody>
-        ${list.map(p => `<tr><td class="who" title="${esc(p.email)}">${p.type === "group" ? `<div class="wl"><button class="gtog" onclick="App.toggleGroup('${jq(p.email)}')" aria-expanded="${S.gopen[p.email] ? "true" : "false"}" aria-label="グループのメンバーを${S.gopen[p.email] ? "閉じる" : "表示"}">${S.gopen[p.email] ? "▼" : "▶"}</button><b><span class="badge b-withdrawn">グループ</span></b></div>` : `<b>${p.name ? esc(p.name) : `<span class="muted">未ログイン</span>`}</b>`}<div class="sub">${esc(p.email)}</div></td>
+        ${list.map(p => `<tr><td class="who" title="${esc(p.email)}">${p.type === "group" ? `<div class="wl"><button class="gtog" onclick="App.toggleGroup('${jq(p.email)}')" aria-expanded="${S.gopen[p.email] ? "true" : "false"}" aria-label="グループのメンバーを${S.gopen[p.email] ? "閉じる" : "表示"}">${S.gopen[p.email] ? "▼" : "▶"}</button><b><span class="badge b-withdrawn">グループ</span>${p.nick ? " " + esc(p.nick) : ""}</b>${nickBtn(p)}</div>` : `<div class="wl"><b>${p.nick ? esc(p.nick) : p.name ? esc(p.name) : `<span class="muted">未ログイン</span>`}</b>${nickBtn(p)}</div>`}<div class="sub">${p.nick && p.name && p.type !== "group" ? `Google：${esc(p.name)}・` : ""}${esc(p.email)}</div></td>
           ${APPS.map(a => `<td>${roleSelect(a, p)}</td>`).join("")}
           <td style="text-align:right;white-space:nowrap">${p.type === "group" ? "" : `<button class="btn sm" onclick="App.revokeAll('${jq(p.email)}')" title="スマホをなくしたときなどに、すべての端末でログインを無効にします">全端末からログアウト</button>`}
           ${p.email === OWNER ? `<span class="sub">システム管理者</span>` : `<button class="btn sm ng" onclick="App.removeAll('${jq(p.email)}')">すべて外す</button>`}</td></tr>${p.type === "group" ? groupRows(p, p.email, 1) : ""}`).join("")}
@@ -1508,6 +1511,21 @@ async function change(key, email, sel) {
   } catch (e) { toast(`${a.name}：${e.message}`); sel.value = cur; }
   finally { unbusy(); render(); }
 }
+// ---------- ニックネーム ----------
+const nickBtn = p => `<button class="nickb" onclick="App.nick('${jq(p.email)}')" title="ニックネームを${p.nick ? "変える" : "付ける"}" aria-label="${esc(p.nick || p.name || p.email)} のニックネームを${p.nick ? "変える" : "付ける"}">✎</button>`;
+function nickLocal(a, email, nick) { const u = (S.data[a.key]?.users || []).find(x => x.email === email); if (u) u.nick = nick; }
+async function nick(email) {
+  const p = people().find(x => x.email === email); if (!p) return;
+  const apps = APPS.filter(a => p.roles[a.key] && isAdminIn(a.key));
+  if (!apps.length) return toast("この人が登録されているアプリで、あなたは管理者ではありません");
+  const v = prompt(`${p.name || email} のニックネーム（20文字まで）\n各アプリでは、この名前で表示されます。空にすると Google アカウントの名前に戻ります。`, p.nick || "");
+  if (v === null) return;
+  const nk = v.trim().slice(0, 20); if (nk === (p.nick || "")) return;
+  const fails = [];
+  for (const a of apps) { busy(`${a.name}に反映中…`); try { await call(a, "setNick", { email, nick: nk }); nickLocal(a, email, nk); } catch (e) { fails.push(`${a.name}：${e.message}`); } }
+  unbusy(); render();
+  fails.length ? alert("一部のアプリに反映できませんでした。\n\n" + fails.join("\n")) : toast(nk ? `ニックネームを「${nk}」にしました（${apps.length}アプリ）` : "ニックネームを外しました");
+}
 async function add() {
   const emails = val("n-emails").split(/[\s,、]+/).map(x => x.trim().toLowerCase()).filter(Boolean);
   const type = val("n-type");
@@ -1526,6 +1544,9 @@ async function add() {
       catch (e) { fails.push(`${a.name}／${email}：${e.message}`); }
     }
   }
+  const nick = val("n-nick").trim();
+  if (nick && emails.length === 1) for (const [a] of picks) { try { await call(a, "setNick", { email: emails[0], nick }); nickLocal(a, emails[0], nick); } catch (e) { fails.push(`${a.name}／ニックネーム：${e.message}`); } }
+  else if (nick) fails.push("ニックネームは1人だけ追加するときに付けられます。一覧の「✎」から付けてください");
   unbusy(); render();
   if (fails.length) alert("一部うまくいきませんでした。\n\n" + fails.join("\n"));
   else toast(`${emails.length}人を追加しました`);
@@ -1558,7 +1579,7 @@ async function revokeAll(email) {
 }
 
 let qTimer = null;
-window.App = { usReload: () => { US.rows = null; render(); }, yearSel: v => { S.yearSel = Number(v); render(); }, yearCheck: (i, on) => { const st = yGet(); if (on) st[i] = Date.now(); else delete st[i]; try { localStorage.setItem(yKey(), JSON.stringify(st)); } catch (e) {} render(); }, view: v => { S.view = v; render(); window.scrollTo(0, 0); }, auSearch: () => auSearch().catch(e => { unbusy(); toast(e.message); }), auCsv, toggleGroup, memberRole, csvTemplate, csvFile, csvRun, csvClear: () => { S.csv = null; render(); },
+window.App = { nick, usReload: () => { US.rows = null; render(); }, yearSel: v => { S.yearSel = Number(v); render(); }, yearCheck: (i, on) => { const st = yGet(); if (on) st[i] = Date.now(); else delete st[i]; try { localStorage.setItem(yKey(), JSON.stringify(st)); } catch (e) {} render(); }, view: v => { S.view = v; render(); window.scrollTo(0, 0); }, auSearch: () => auSearch().catch(e => { unbusy(); toast(e.message); }), auCsv, toggleGroup, memberRole, csvTemplate, csvFile, csvRun, csvClear: () => { S.csv = null; render(); },
   logout, change, add: () => add().catch(e => { unbusy(); toast(e.message); }), removeAll, revokeAll,
   reload: async () => { await loadAll(); render(); toast("最新の状態にしました"); },
   search: v => { S.q = v; clearTimeout(qTimer); qTimer = setTimeout(() => { render(); const q = document.getElementById("q"); q.focus(); q.setSelectionRange(v.length, v.length); }, 250); },
