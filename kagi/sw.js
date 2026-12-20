@@ -1,7 +1,7 @@
 // KAGI（権限管理）：ホーム画面追加用の最小限のサービスワーカー
 // 画面ファイルはネット優先（更新がすぐ反映される）、オフライン時のみキャッシュを使う。
 // 申請データ（Apps Script への通信）はキャッシュしない。
-const CACHE = "kagi-v15";
+const CACHE = "kagi-v16";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {

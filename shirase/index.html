@@ -493,7 +493,7 @@ body:has(.jm-load) .busy{display:none}
     ".shell .side nav button.active,.shell .side nav a.active{background:var(--ai-soft,#E8EEF9) !important;color:var(--ai,#2F4F9A) !important;font-weight:700}" +
     ".shell{padding-bottom:calc(66px + env(safe-area-inset-bottom))}" +
     ".sticky-bar{bottom:calc(60px + env(safe-area-inset-bottom)) !important}" +
-    ".toast,#toast,.ux-saved{bottom:calc(80px + env(safe-area-inset-bottom)) !important}" +
+    ".toast:not([style*=\"top:\"]),#toast,.ux-saved{bottom:calc(80px + env(safe-area-inset-bottom)) !important}" +
     ".ux-undo{bottom:calc(76px + env(safe-area-inset-bottom))}" +
     "}" +
     "@media (max-width:860px) and (prefers-color-scheme:dark){.shell .side nav{background:rgba(26,32,43,.97);border-top-color:#2B3342}}";
