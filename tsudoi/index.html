@@ -295,6 +295,27 @@ html tr.row:hover td,html .btn.warn:hover,html .btn.ng:hover,html .res .best,htm
 .tttab tr.hid td{background:repeating-linear-gradient(135deg,transparent 0 8px,rgba(0,0,0,.025) 8px 16px)}
 .tttime{font-weight:700;font-variant-numeric:tabular-nums;font-size:13.5px;padding:7px 2px 4px;white-space:nowrap}.ttat{font-size:12px !important;padding:4px 6px !important}
 .ttops{white-space:nowrap}.ttops .relx{margin:4px 1px 0}
+.ttqr{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:10px}.ttqr .qr{width:112px;height:112px;flex:none;background:#fff;border-radius:8px;padding:4px}.ttqr .qr svg{width:100%;height:100%}.ttqr>div:last-child{flex:1;min-width:220px}
+.btn.live{border-color:var(--shu);color:var(--shu)}
+/* 当日モード */
+.lv{position:fixed;inset:0;z-index:10060;background:var(--paper);color:var(--ink);overflow:auto;-webkit-overflow-scrolling:touch}
+.lvin{max-width:760px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+.lvtop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px}.lvttl{font-weight:800;font-size:17px;line-height:1.4}.lvsub{color:var(--muted);font-size:12.5px;margin-top:2px}
+.lvright{text-align:right;flex:none}.lvclock{font:700 26px/1.1 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.lvst{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:700;background:var(--sunken);color:var(--ink-2)}.lvst.ok{background:#E3F1E7;color:#1E6B3A}.lvst.late{background:#FBE4DF;color:#A3321F}.lvst.early{background:#E2ECFA;color:#24508F}
+@media (prefers-color-scheme:dark){.lvst.ok{background:#1D3A28;color:#9FD9B2}.lvst.late{background:#4A221B;color:#F3B3A6}.lvst.early{background:#1E2F4A;color:#A9C6F0}}
+.lvnow{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;box-shadow:inset 4px 0 0 var(--shu)}.lvnow.pre{box-shadow:inset 4px 0 0 var(--line-2)}
+.lvlab{font-size:12.5px;color:var(--muted);font-weight:700;letter-spacing:.06em}.lvnow h2{font-size:clamp(24px,6.4vw,36px);line-height:1.35;margin:6px 0 8px;font-weight:800;overflow-wrap:anywhere}
+.lvmeta{font-size:13.5px;color:var(--ink-2)}.lvmeta b{white-space:nowrap}.lvnote{margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--sunken);font-size:13.5px;white-space:pre-wrap}
+.lvtimer{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px}.lvel{font:800 40px/1 var(--sans);font-variant-numeric:tabular-nums}.lvrem{font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.lvbar{height:8px;border-radius:99px;background:var(--sunken);overflow:hidden;margin-top:8px}.lvbar i{display:block;height:100%;width:0;background:var(--theme,#3E7A5A);transition:width .9s linear}.lvbar.over i{background:#C8452F}.lvbar.over~*,.lvtimer:has(+.lvbar.over) .lvrem{color:#C8452F}
+.lvnext{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:baseline;margin-top:12px;padding:12px 14px;border:1px dashed var(--line-2);border-radius:14px}.lvnext span{font-size:12px;font-weight:700;color:var(--muted);grid-row:span 3}.lvnext b{font-size:17px}.lvnext em{font-style:normal;font-size:13px;color:var(--ink-2)}.lvnext small{font-size:12px;color:var(--muted)}
+.lvbtns{display:flex;gap:10px;margin:16px 0}.lvbtns .btn{flex:1;min-height:56px;font-size:17px;border-radius:14px}.lvbtns .btn.primary{flex:2.2}
+.lvro{font-size:12.5px;color:var(--muted);margin:14px 0}
+.lvlist{list-style:none;padding:0;margin:6px 0 0;border-top:1px solid var(--line)}.lvlist li{display:grid;grid-template-columns:62px 1fr auto;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);font-size:14px;align-items:baseline}
+.lvlist .t{font-variant-numeric:tabular-nums;font-weight:700}.lvlist .t s{display:block;font-weight:400;font-size:11px;color:var(--muted)}.lvlist .o{font-size:12px;color:var(--muted)}.lvlist em{font-style:normal;font-size:11px;color:var(--muted);margin-left:6px}
+.lvlist li.done{color:var(--muted)}.lvlist li.done .i{text-decoration:line-through;text-decoration-color:var(--line-2)}.lvlist li.now{background:var(--theme-soft,rgba(62,122,90,.1));border-radius:8px;font-weight:700}
+.lvend{font-size:13.5px;color:var(--ink-2);margin:12px 0 0;text-align:right}.lvfoot{display:flex;justify-content:space-between;gap:10px;margin-top:18px}.lvfoot .btn:last-child{margin-left:auto}
 .ttguest{margin-top:16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px}.ttguest summary{cursor:pointer;font-weight:700}
 .ttpick{display:grid;gap:6px;max-height:50vh;overflow:auto;margin:8px 0}.ttpick button{all:unset;cursor:pointer;padding:10px 12px;border:1px solid var(--line);border-radius:10px;display:block}
 .ttpick button:hover,.ttpick button:focus-visible{border-color:var(--ai);background:var(--ai-soft)}.ttpick b{display:block;font-size:14px}.ttpick span{font-size:12px;color:var(--muted)}
@@ -1550,7 +1571,7 @@ function ttBlank(e) {
 async function ttOpen(id) {
   let r; try { r = await api("ttGet", { id }, "読み込み中…"); } catch (e) { if (e) toast(e.message); return; }
   const e = S.events.find(x => x.id === id);
-  TT.id = id; TT.base = r.updatedAt; TT.canEdit = r.canEdit; TT.pub = r.pub; TT.by = r.updatedByName; TT.fresh = !r.data;
+  TT.id = id; TT.base = r.updatedAt; TT.canEdit = r.canEdit; TT.pub = r.pub; TT.by = r.updatedByName; TT.fresh = !r.data; TT.live = r.live || null;
   TT.data = r.data || ttBlank(e);
   ttRender();
 }
@@ -1589,9 +1610,11 @@ function ttRender() {
       <div class="ttprev" aria-label="来賓向けのプレビュー">${ttGuestDoc(ttGuestData(d), "preview")}</div>
       <div class="inline" style="flex-wrap:wrap;margin-top:8px"><button class="btn sm primary" onclick="App.ttPrint(true)">来賓向けを印刷・PDF</button>
         ${ed ? (TT.pub ? `<button class="btn sm" onclick="App.ttCopy()">来賓向けのURLをコピー</button><button class="btn sm warn" onclick="App.ttPub(false)">URLでの公開をやめる</button>` : `<button class="btn sm" onclick="App.ttPub(true)">URLで公開する（ログイン不要）</button>`) : ""}</div>
-      ${TT.pub ? `<p class="muted" style="font-size:12px;margin:8px 0 0;word-break:break-all">${esc(APP_URL + "?tt=" + TT.pub)}<br>このURLを知っている人は、ログインせずに来賓向けの進行表を見られます。保存した内容がそのまま出ます。</p>` : ""}
+      ${TT.pub ? `<div class="ttqr"><div class="qr" aria-label="来賓向けの進行表のQRコード">${qrSvg(APP_URL + "?tt=" + TT.pub, 4)}</div><div>
+        <p class="muted" style="font-size:12px;margin:0 0 8px;word-break:break-all">${esc(APP_URL + "?tt=" + TT.pub)}<br>このURLを知っている人は、ログインせずに来賓向けの進行表を見られます。保存した内容がそのまま出ます。当日モードで進めると、「ただいま」の印も出ます。</p>
+        <button class="btn sm" onclick="App.ttQrPrint()">QRを印刷（受付・会場の掲示用）</button></div></div>` : ""}
     </details>
-    <div class="actions" style="margin-top:18px">${ed ? `<button class="btn" onclick="App.ttTplSave()">ひな形として保存</button>` : ""}<button class="btn" onclick="App.ttPrint(false)">内部用を印刷・PDF</button>${ed ? `<button class="btn primary" onclick="App.ttSave()">保存</button>` : ""}</div>
+    <div class="actions" style="margin-top:18px"><button class="btn live" onclick="App.ttLive()">当日モード</button>${ed ? `<button class="btn" onclick="App.ttTplSave()">ひな形として保存</button>` : ""}<button class="btn" onclick="App.ttPrint(false)">内部用を印刷・PDF</button>${ed ? `<button class="btn primary" onclick="App.ttSave()">保存</button>` : ""}</div>
   </div>`;
   m.onclick = ev => { if (ev.target === m && (!TT.dirty || confirm("保存していない変更があります。閉じてもよろしいですか？"))) { TT.dirty = false; m.remove(); } };
   document.body.appendChild(m);
@@ -1710,22 +1733,26 @@ function ttGuestDoc(g, mode) {
   const e = esc, st = g.style || "simple", showT = g.time !== false;
   const sub = [g.date, g.place].filter(Boolean).map(e);
   const time = x => showT && x.from ? `<span class="t">${e(x.from)}${x.to ? `<small>〜${e(x.to)}</small>` : ""}</span>` : "";
+  const lv = g.live && !g.live.done && g.live.cur >= 0 ? g.live.cur : -1;   // 当日モードで進めている今の行
+  const nowCls = i => i === lv ? ` class="nowi"` : i < lv ? ` class="past"` : "";
+  const nowTag = i => i === lv ? `<b class="nowtag">ただいま</b>` : "";
   let body;
+  const lvInfo = lv >= 0 && mode && mode !== "preview" && g.live.delay >= 5 ? `<p class="lvinfo">進行が予定より約${g.live.delay}分おくれています</p>` : "";
   if (st === "formal") {
     body = `<div class="gs formal"><p class="fh">${e(g.title || "")}</p><h1>次　第</h1><p class="sub">${sub.join("<br>")}</p>
-      <ol class="prog">${g.rows.map((x, i) => `<li><span class="n">${KANJI(i + 1)}、</span><span class="i">${e(x.gn || x.item)}</span>${showT && x.from ? `<span class="t">${e(x.from)}</span>` : ""}</li>`).join("")}</ol>
+      <ol class="prog">${g.rows.map((x, i) => `<li${nowCls(i)}><span class="n">${KANJI(i + 1)}、</span><span class="i">${e(x.gn || x.item)}${nowTag(i)}</span>${showT && x.from ? `<span class="t">${e(x.from)}</span>` : ""}</li>`).join("")}</ol>
       ${g.note ? `<p class="gnote">${e(g.note)}</p>` : ""}<p class="org">${e(g.org)}</p></div>`;
   } else if (st === "gold") {
     body = `<div class="gs gold"><div class="fr"><div class="orn">❖</div><p class="org">${e(g.org)}</p><h1>${e(g.title || "")}</h1><div class="rule"><span>◆</span></div><p class="sub">${sub.join("　｜　")}</p>
-      <ol class="prog">${g.rows.map(x => `<li>${time(x)}<span class="i">${e(x.gn || x.item)}</span></li>`).join("")}</ol>
+      <ol class="prog">${g.rows.map((x, i) => `<li${nowCls(i)}>${time(x)}<span class="i">${e(x.gn || x.item)}${nowTag(i)}</span></li>`).join("")}</ol>
       ${g.note ? `<p class="gnote">${e(g.note)}</p>` : ""}<div class="orn b">❖</div></div></div>`;
   } else if (st === "modern") {
     body = `<div class="gs modern"><div class="band"><p class="org">${e(g.org)}</p><h1>${e(g.title || "")}</h1><p class="sub">${sub.join("　／　")}</p></div>
-      <ol class="prog ${showT ? "" : "nt"}">${g.rows.map(x => `<li>${time(x)}<span class="dot"></span><span class="i">${e(x.gn || x.item)}</span></li>`).join("")}</ol>
+      <ol class="prog ${showT ? "" : "nt"}">${g.rows.map((x, i) => `<li${nowCls(i)}>${time(x)}<span class="dot"></span><span class="i">${e(x.gn || x.item)}${nowTag(i)}</span></li>`).join("")}</ol>
       ${g.note ? `<p class="gnote">${e(g.note)}</p>` : ""}</div>`;
   } else {
     body = `<div class="gs simple"><p class="org">${e(g.org)}</p><h1>${e(g.title || "")}</h1><p class="sub">${sub.join("　｜　")}</p>
-      <ol class="prog ${showT ? "" : "nt"}">${g.rows.map(x => `<li>${time(x)}<span class="i">${e(x.gn || x.item)}</span></li>`).join("")}</ol>
+      <ol class="prog ${showT ? "" : "nt"}">${g.rows.map((x, i) => `<li${nowCls(i)}>${time(x)}<span class="i">${e(x.gn || x.item)}${nowTag(i)}</span></li>`).join("")}</ol>
       ${g.note ? `<p class="gnote">${e(g.note)}</p>` : ""}${showT ? `<p class="ft">※ 時刻は目安です。進行により前後することがあります。</p>` : ""}</div>`;
   }
   const css = `.gs{max-width:170mm;margin:0 auto;font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;color:#1B2540;box-sizing:border-box}
@@ -1753,7 +1780,12 @@ function ttGuestDoc(g, mode) {
     .modern .prog{margin:10mm 12mm 0;position:relative}.modern .prog li{display:grid;grid-template-columns:24mm 8mm 1fr;align-items:start;padding:3.6mm 0;font-size:14pt}.modern .prog.nt li{grid-template-columns:8mm 1fr}
     .modern .prog::before{content:"";position:absolute;top:6mm;bottom:6mm;left:28mm;width:1.4px;background:#C9CEEA}.modern .prog.nt::before{left:4mm}
     .modern .dot{width:3.4mm;height:3.4mm;border-radius:50%;background:#4A55A0;margin:1.8mm auto 0;position:relative;box-shadow:0 0 0 1.4mm #fff}.modern .t{color:#4A55A0;font-size:13pt}.modern .i{font-weight:600;line-height:1.55}
-    .modern .gnote{margin:8mm 12mm 0;font-size:11pt;background:#EEF0FA;border-radius:3mm;padding:4mm 5mm;color:#2E3A57}`;
+    .modern .gnote{margin:8mm 12mm 0;font-size:11pt;background:#EEF0FA;border-radius:3mm;padding:4mm 5mm;color:#2E3A57}
+    /* 当日：ただいま（画面だけ。印刷には出さない） */
+    @media screen{.gs .nowtag{display:inline-block;margin-left:.6em;padding:.1em .6em;border-radius:99px;background:#C8452F;color:#fff;font:700 .62em/1.6 "Noto Sans JP",sans-serif;letter-spacing:.08em;vertical-align:.15em;font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif}
+      .gs li.nowi{background:rgba(200,69,47,.07);box-shadow:inset 3px 0 0 #C8452F}.gs li.past{opacity:.5}.gs .lvinfo{text-align:center;font:600 13px/1.6 "Noto Sans JP",sans-serif;color:#C8452F;margin:0 0 4mm}}
+    @media print{.gs .nowtag,.gs .lvinfo{display:none}.gs li.past{opacity:1}}`;
+  if (lvInfo) body = body.replace(/(<ol class="prog)/, lvInfo + "$1");
   if (mode === "preview") return `<div class="ttpv"><style>${css}</style>${body}</div>`;
   if (mode) return `<style>${css}@media screen{.gs{background:#fff;border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.08);overflow:hidden}.gs.simple{padding:36px 26px}.gs.simple .prog li{grid-template-columns:90px 1fr;gap:14px}.gs.formal{padding:40px 24px}}@media print{.noprint{display:none}}</style>${body}`;
   return `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>${e(g.title || "")}</title><style>@page{size:A4;margin:14mm}body{margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}${css}</style></head><body>${body}</body></html>`;
@@ -1765,6 +1797,11 @@ async function bootTimetable(t) {
     const g = await pubCall("pubTimetable", { t });
     document.title = g.title || "進行表";
     $app.innerHTML = `<div style="max-width:760px;margin:0 auto;padding:28px 16px 60px">${ttGuestDoc(g, true)}<div class="noprint" style="text-align:center;margin-top:18px"><button class="btn" onclick="window.print()">印刷・PDFで保存</button></div></div>`;
+    // 当日モードで進んでいる間は、30秒ごとに「ただいま」を新しくする
+    if (g.live && !g.live.done && !bootTimetable.t) bootTimetable.t = setInterval(async () => {
+      if (document.hidden) return;
+      try { const n = await pubCall("pubTimetable", { t }); const box = $app.querySelector(".gs")?.parentElement; if (box) { const y = scrollY; $app.firstElementChild.innerHTML = ttGuestDoc(n, true) + `<div class="noprint" style="text-align:center;margin-top:18px"><button class="btn" onclick="window.print()">印刷・PDFで保存</button></div>`; scrollTo(0, y); } if (!n.live || n.live.done) { clearInterval(bootTimetable.t); bootTimetable.t = 0; } } catch (e) {}
+    }, 30000);
   } catch (e) {
     $app.innerHTML = `<div class="center"><div class="login"><div class="seal">${SEAL}</div><h2>進行表を表示できません</h2><p>${esc(e.message || "")}</p><p class="muted" style="font-size:12.5px">URLが正しいか、送ってくれた方にご確認ください。</p></div></div>`;
   }
@@ -1779,6 +1816,112 @@ Object.assign(window.App, {
   ttMove: (i, d) => { const a = TT.data.rows, j = i + d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; TT.dirty = true; ttRender(); },
   ttRe: () => { const pv = document.querySelector(".ttprev"); document.querySelectorAll(".ttstyles [role=radio]").forEach(b => b.setAttribute("aria-checked", b.getAttribute("onclick").includes("'" + (TT.data.gStyle || "simple") + "'"))); if (pv) pv.innerHTML = ttGuestDoc(ttGuestData(TT.data), "preview"); },
   ttCopy: () => navigator.clipboard.writeText(APP_URL + "?tt=" + TT.pub).then(() => toast("来賓向けのURLをコピーしました")),
+});
+// ---------- 当日モード ----------
+// 「次へ」を押すと、その行が始まった時刻を記録する。予定よりの遅れ・早さと、この先の見込みの時刻を出す。
+// 進める人（予定を作った人・管理者）の操作はサーバーに保存され、ほかのスタッフの画面と来賓向けページ（「ただいま」）にも出る。
+const LV = { st: null, t: 0, poll: 0, lock: null, last: 0 };
+const lvKey = () => "tt-live:" + TT.id;
+const lvNowM = (ms = Date.now()) => { const d = new Date(ms); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; };
+const lvHM = m => { m = Math.floor(m + 1e-6); return Math.floor(m / 60) + ":" + String(((m % 60) + 60) % 60).padStart(2, "0"); };
+const lvMS = sec => { sec = Math.max(0, Math.floor(sec)); return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0"); };
+function lvLoad() {
+  let loc = null; try { loc = JSON.parse(localStorage.getItem(lvKey()) || "null"); } catch (e) {}
+  const srv = TT.live; LV.st = (srv && (!loc || srv.at >= (loc.at || 0))) ? srv : loc;
+  if (LV.st && Date.now() - (LV.st.at || 0) > 16 * 3600000) LV.st = null;   // 前日以前のものは使わない
+  if (!LV.st) LV.st = { cur: -1, starts: [], delay: 0, done: false, at: 0 };
+}
+function lvStore(push) {
+  LV.st.at = Date.now();
+  const tm = ttTimes(TT.data), c = LV.st.cur;
+  LV.st.delay = c >= 0 && LV.st.starts[c] ? Math.round(lvNowM(LV.st.starts[c]) - ttToM(tm[c].from)) : 0;
+  try { localStorage.setItem(lvKey(), JSON.stringify(LV.st)); } catch (e) {}
+  if (push && TT.canEdit) api("ttLive", { id: TT.id, state: LV.st }).then(v => { if (v) LV.st.at = v.at; }).catch(e => toast("ほかの画面への共有に失敗しました：" + (e && e.message || "")));
+}
+/** 見込みの開始時刻（分）：今の行は実際の開始＋予定の分（過ぎていれば今）。時刻を指定した行は、その時刻より早くはしない */
+function lvPlan() {
+  const d = TT.data, tm = ttTimes(d), st = LV.st, now = lvNowM();
+  const plan = tm.map(t => ttToM(t.from)), est = plan.slice();
+  if (st.cur >= 0 && !st.done) {
+    for (let i = 0; i <= st.cur; i++) if (st.starts[i]) est[i] = lvNowM(st.starts[i]);
+    let end = Math.max(est[st.cur] + (Number(d.rows[st.cur].min) || 0), now);
+    for (let i = st.cur + 1; i < d.rows.length; i++) { const fixed = ttToM(d.rows[i].at); est[i] = fixed != null ? Math.max(fixed, end) : end; end = est[i] + (Number(d.rows[i].min) || 0); }
+    est.end = end;
+  }
+  const lastI = d.rows.length - 1; plan.end = lastI >= 0 ? plan[lastI] + (Number(d.rows[lastI].min) || 0) : 0;
+  return { plan, est };
+}
+function lvOpen() {
+  if (!TT.data.rows.length) return toast("行がありません");
+  lvLoad();
+  const ov = document.createElement("div"); ov.className = "lv"; ov.id = "lv"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "当日モード");
+  document.body.appendChild(ov);
+  lvRender(); clearInterval(LV.t); LV.t = setInterval(lvTick, 1000);
+  clearInterval(LV.poll); LV.poll = setInterval(lvPull, 20000);
+  try { navigator.wakeLock && navigator.wakeLock.request("screen").then(l => LV.lock = l).catch(() => {}); } catch (e) {}
+  ov.addEventListener("keydown", ev => { if (ev.key === "Escape") lvClose(); });
+  setTimeout(() => ov.querySelector(".lvgo")?.focus(), 0);
+}
+function lvClose() { clearInterval(LV.t); clearInterval(LV.poll); try { LV.lock && LV.lock.release(); } catch (e) {} LV.lock = null; document.getElementById("lv")?.remove(); }
+async function lvPull() {
+  try { const v = await api("ttLive", { id: TT.id }); if (v && v.at > (LV.st.at || 0) + 500) { LV.st = v; try { localStorage.setItem(lvKey(), JSON.stringify(v)); } catch (e) {} lvRender(); } } catch (e) {}
+}
+function lvTick() {
+  const el = document.getElementById("lv"); if (!el) return clearInterval(LV.t);
+  const st = LV.st, d = TT.data, c = st.cur;
+  const clk = el.querySelector(".lvclock"); if (clk) clk.textContent = new Date().toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  if (c >= 0 && !st.done && st.starts[c]) {
+    const sec = (Date.now() - st.starts[c]) / 1000, lim = (Number(d.rows[c].min) || 0) * 60;
+    const el2 = el.querySelector(".lvel"), bar = el.querySelector(".lvbar i"), rem = el.querySelector(".lvrem");
+    if (el2) el2.textContent = lvMS(sec);
+    if (bar) { bar.style.width = (lim ? Math.min(100, sec / lim * 100) : 100) + "%"; bar.parentElement.classList.toggle("over", lim > 0 && sec > lim); }
+    if (rem) rem.textContent = lim ? (sec <= lim ? "あと " + lvMS(lim - sec) : lvMS(sec - lim) + " 超過") : "";
+  }
+  if (Date.now() - LV.last > 30000) lvRender();   // 見込みの時刻を時々計算し直す
+}
+function lvRender() {
+  const el = document.getElementById("lv"); if (!el) return; LV.last = Date.now();
+  const d = TT.data, st = LV.st, c = st.cur, tm = ttTimes(d), { plan, est } = lvPlan(), ed = TT.canEdit, now = lvNowM();
+  const nm = r => esc(r.item || "（項目なし）");
+  // 始める前：時計から見た今の行
+  let byClock = -1; plan.forEach((m, i) => { if (m != null && now >= m) byClock = i; });
+  const delay = c >= 0 && !st.done ? st.delay : 0;
+  const dl = st.done ? `<span class="lvst ok">終了しました</span>` : c < 0 ? `<span class="lvst">始まる前</span>` : Math.abs(delay) < 1 ? `<span class="lvst ok">予定どおり</span>` : delay > 0 ? `<span class="lvst late">${delay}分 遅れ</span>` : `<span class="lvst early">${-delay}分 早い</span>`;
+  const cr = c >= 0 && !st.done ? d.rows[c] : null, nx = !st.done && c >= 0 ? d.rows[c + 1] : null;
+  el.innerHTML = `<div class="lvin">
+    <div class="lvtop"><div><div class="lvttl">${esc(d.title || "進行表")}</div><div class="lvsub">${esc(d.date || "")}${d.place ? "　" + esc(d.place) : ""}</div></div>
+      <div class="lvright"><div class="lvclock">--:--:--</div>${dl}</div></div>
+    ${cr ? `<section class="lvnow"><div class="lvlab">いま　${c + 1} / ${d.rows.length}</div><h2>${nm(cr)}</h2>
+        <div class="lvmeta">予定 ${tm[c].from}${tm[c].to ? "〜" + tm[c].to : ""}　／　開始 ${st.starts[c] ? lvHM(lvNowM(st.starts[c])) : "—"}${cr.owner ? `　／　担当 <b>${esc(cr.owner)}</b>` : ""}</div>
+        ${cr.note ? `<div class="lvnote">${esc(cr.note)}</div>` : ""}
+        <div class="lvtimer"><span class="lvel">0:00</span><span class="lvrem"></span></div><div class="lvbar"><i></i></div></section>`
+      : st.done ? `<section class="lvnow"><div class="lvlab">おつかれさまでした</div><h2>すべて終わりました</h2><div class="lvmeta">終了 ${st.starts[d.rows.length] ? lvHM(lvNowM(st.starts[d.rows.length])) : "—"}（予定 ${lvHM(plan.end)}）</div></section>`
+      : `<section class="lvnow pre"><div class="lvlab">始める前</div><h2>${nm(d.rows[0])}</h2><div class="lvmeta">予定の開始 ${tm[0].from}${byClock >= 0 ? `　／　時計の上では「${nm(d.rows[byClock])}」の時間です` : ""}</div></section>`}
+    ${nx ? `<div class="lvnext"><span>つぎ</span><b>${nm(nx)}</b><em>${c >= 0 ? "見込み " + lvHM(est[c + 1]) + (Math.round(est[c + 1]) !== plan[c + 1] ? `（予定 ${tm[c + 1].from}）` : "") : "予定 " + tm[c + 1].from}</em>${nx.owner ? `<small>担当 ${esc(nx.owner)}</small>` : ""}</div>` : ""}
+    ${ed ? `<div class="lvbtns">${st.done ? `<button class="btn" onclick="App.lvBack()">戻る</button>` : `${c >= 0 ? `<button class="btn" onclick="App.lvBack()">戻る</button>` : ""}<button class="btn primary lvgo" onclick="App.lvNext()">${c < 0 ? "始める" : c >= d.rows.length - 1 ? "終わる" : "次へ"}</button>`}</div>`
+      : `<p class="lvro">進めるのは予定を作った人（または管理者）です。この画面は20秒ごとに新しくなります。</p>`}
+    <ol class="lvlist">${d.rows.map((r, i) => { const done = st.done || i < c, now2 = i === c && !st.done; const t = done ? (st.starts[i] ? lvHM(lvNowM(st.starts[i])) : tm[i].from) : now2 ? (st.starts[i] ? lvHM(lvNowM(st.starts[i])) : tm[i].from) : (c >= 0 && !st.done ? lvHM(est[i]) : tm[i].from);
+      const shifted = !done && !now2 && c >= 0 && !st.done && Math.round(est[i]) !== plan[i];
+      return `<li class="${done ? "done" : ""} ${now2 ? "now" : ""}"><span class="t">${t}${shifted ? `<s>${tm[i].from}</s>` : ""}</span><span class="i">${nm(r)}${r.pub === false ? `<em>来賓には出ない</em>` : ""}</span><span class="o">${esc(r.owner || "")}</span></li>`; }).join("")}</ol>
+    ${c >= 0 && !st.done ? `<p class="lvend">このままだと終わり <b>${lvHM(est.end)}</b>（予定 ${lvHM(plan.end)}）</p>` : ""}
+    <div class="lvfoot">${ed && (c >= 0 || st.done) ? `<button class="btn sm" onclick="App.lvReset()">最初からやり直す</button>` : ""}<button class="btn sm" onclick="App.lvClose()">閉じる</button></div>
+  </div>`;
+  lvTick();
+}
+Object.assign(window.App, {
+  ttLive: () => lvOpen(), lvClose,
+  lvNext: () => { const st = LV.st, n = TT.data.rows.length; if (st.done) return; st.cur++; st.starts[st.cur] = Date.now(); if (st.cur >= n) { st.done = true; st.cur = n - 1; st.starts[n] = Date.now(); } lvStore(true); lvRender(); },
+  lvBack: () => { const st = LV.st; if (st.done) { st.done = false; st.starts.length = TT.data.rows.length; } else if (st.cur >= 0) { st.starts.length = st.cur; st.cur--; } lvStore(true); lvRender(); },
+  lvReset: () => { if (!confirm("記録した開始時刻を消して、始める前に戻します。よろしいですか？")) return; LV.st = { cur: -1, starts: [], delay: 0, done: false, at: 0 }; try { localStorage.removeItem(lvKey()); } catch (e) {} if (TT.canEdit) api("ttLive", { id: TT.id, state: null }).catch(() => {}); lvRender(); },
+  ttQrPrint: () => {
+    const url = APP_URL + "?tt=" + TT.pub, g = ttGuestData(TT.data), w = window.open("", "_blank"); if (!w) return toast("ポップアップを許可してください");
+    w.document.write(`<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>${esc(g.title || "進行表")} QR</title><style>@page{size:A4;margin:18mm}body{margin:0;font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;color:#1B2540;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      .o{font-size:12pt;letter-spacing:.2em;color:#4A5470;margin:10mm 0 6mm}h1{font-size:24pt;margin:0 0 4mm;text-wrap:balance}.s{font-size:13pt;margin:0 0 14mm}.q{width:110mm;height:110mm;margin:0 auto;padding:5mm;border:1.5px solid #1B2540;border-radius:5mm}.q svg{width:100%;height:100%}
+      .m{font-size:17pt;font-weight:700;margin:12mm 0 3mm}.h{font-size:12pt;color:#4A5470;margin:0}.u{font-size:9pt;color:#7A8299;margin-top:10mm;word-break:break-all}</style></head><body>
+      <p class="o">${esc(g.org)}</p><h1>${esc(g.title || "")}</h1><p class="s">${[g.date, g.place].filter(Boolean).map(esc).join("　｜　")}</p>
+      <div class="q">${qrSvg(url, 8)}</div><p class="m">本日の進行表はこちら</p><p class="h">スマートフォンのカメラで読み取ってください（ログイン不要）</p><p class="u">${esc(url)}</p></body></html>`);
+    w.document.close(); setTimeout(() => { try { w.focus(); w.print(); } catch (e) {} }, 400);
+  },
 });
 const pubId = new URLSearchParams(location.search).get("p"), ciCode = new URLSearchParams(location.search).get("ci");
 const ttCode = new URLSearchParams(location.search).get("tt");
