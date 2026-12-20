@@ -968,7 +968,7 @@ body:has(.jm-load) .busy{display:none}
 const CLIENT_ID = "751643991085-c1pqpijii6r6lf5pmvkdvttu4s6r8ek5.apps.googleusercontent.com";
 const BASE = "https://jichi.ogitomo.com/";
 // 各アプリ（key は各アプリのログイン保存名と対応）
-const IIMG=a=>a.name==="MAIL"?"icon-mail-192.png":a.name==="KAGI"?"../kagi/icon-192.png":a.key?`../${a.key==="hanko"?"ringi":a.key}/icon-192.png`:"";
+const IIMG=a=>a.name==="MAIL"?"icon-mail-192.png":a.name==="KAGI"?"../kagi/icon-192.png":a.name==="RECALLS"?"../recalls/icon-192.png":a.key?`../${a.key==="hanko"?"ringi":a.key}/icon-192.png`:"";
 const APPS = [
   { key: "hanko", name: "HANKO", sub: "稟議承認システム", seal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.6" y="9.2" width="17" height="12" rx="1.2"/><path d="M5.4 15.2h5.2M5.4 18.2h3.6"/><rect x="12.7" y="1.4" width="5.6" height="5.4" rx="2.4" fill="currentColor" fill-opacity=".14"/><rect x="12" y="6.8" width="7" height="2.2" rx=".8" fill="currentColor"/><path d="M10.4 7.6 9 7M20.6 7.6 22 7"/><ellipse cx="15.5" cy="13.4" rx="2.4" ry="1.7" fill="currentColor" fill-opacity=".35" stroke="none"/></svg>', color: "#E8EDF8", path: "ringi/", store: "idt",
     api: "https://script.google.com/macros/s/AKfycbyXCcTBZP_GIiD8mxNKBJIEVyTvVke02gAmV82b6vr5dke1s0ZIK0fHdbGXMeq1rY1H/exec",
@@ -1010,6 +1010,7 @@ APPS.push({ key: "soroban", name: "SOROBAN", sub: "会計", seal: '<svg viewBox=
   text: "出納帳・口座の残高・予算と実績・企画ごとの収支・決算書。HANKO で精算済みになった稟議は自動で支出に入ります。",
   roles: { accountant: "会計", vice: "副委員長", chair: "委員長" } });
 const KAGI = { name: "KAGI", sub: "権限管理", seal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="12" r="4.5" fill="currentColor" fill-opacity=".14"/><circle cx="7.5" cy="12" r="1.5"/><path d="M12 12h9.5"/><path d="M17.5 12v3.2M20.5 12v2.4"/></svg>', color: "#E3E9EE", path: "kagi/", store: "idt_kagi", text: "各アプリのメンバーと役職を、まとめて追加・変更・削除します。" };
+const RECALLS = { name: "RECALLS", sub: "バックアップの復元", seal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M3.5 4.5v3.5H7"/><path d="M12 8v4.2l2.8 1.6"/></svg>', color: "#EBDCDA", path: "recalls/", store: "idt_recalls", text: "まちがって消したデータを、毎日のバックアップから日時を選んで戻します。" };
 // 外部サービス（ログインした全員に表示・別タブで開く）
 const LINKS = [
   { name: "MAIL", sub: "自治会Webメール", seal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13.5" rx="1.8" fill="currentColor" fill-opacity=".1"/><path d="m3.2 6.6 8.8 7 8.8-7"/><path d="m3.3 18.2 6.6-6.2M20.7 18.2l-6.6-6.2"/></svg>', color: "#FBEDEC", url: "https://webmail1031.onamae.ne.jp/",
@@ -1061,7 +1062,7 @@ async function onToken(t) {
   { const m = APPS.map(a => S.data[a.key]?.me).find(Boolean); S.me = { email: m.email, name: m.name }; }
   try { localStorage.setItem("cache_tobira", JSON.stringify({ email: S.me.email, at: Date.now(), data: S.data })); } catch (e) {}
   // 同じタブで各アプリを開いたとき、ログインし直さなくて済むように共有する
-  if (t) ["idt_tobira", ...APPS.map(a => a.store), KAGI.store].forEach(k => sessionStorage.setItem(k, t));
+  if (t) ["idt_tobira", ...APPS.map(a => a.store), KAGI.store, RECALLS.store].forEach(k => sessionStorage.setItem(k, t));
   render();
   roomStart();
   prefetch(fresh);
@@ -1090,7 +1091,7 @@ function logout() {
   clearTimeout(ROOM.t); ROOM.started = false; ROOM.st = null;
   localStorage.removeItem("jichi_session");
   Object.keys(localStorage).filter(k => /^(cache_|draft_)/.test(k)).forEach(k => localStorage.removeItem(k));
-  ["idt_tobira", ...APPS.map(a => a.store), KAGI.store].forEach(k => sessionStorage.removeItem(k));
+  ["idt_tobira", ...APPS.map(a => a.store), KAGI.store, RECALLS.store].forEach(k => sessionStorage.removeItem(k));
   S.token = null; S.data = {}; S.me = null; window.google?.accounts?.id?.disableAutoSelect(); renderLogin();
 }
 function renderLogin(msg) {
@@ -1263,7 +1264,7 @@ function render() {
     </div>
     <div class="sec-t">便利な機能</div>${toolsPanel()}
     ${LINKS.length ? `<div class="sec-t">ほかのサービス</div><div class="apps">${LINKS.map(l => card(l, true, "別のタブで開きます ↗", [])).join("")}</div>` : ""}
-    ${isAdmin ? `<div class="sec-t">管理者メニュー</div><div class="apps">${card(KAGI, true, "管理者のみ", [])}</div>` : ""}
+    ${isAdmin ? `<div class="sec-t">管理者メニュー</div><div class="apps">${card(KAGI, true, "管理者のみ", [])}${card(RECALLS, true, "管理者のみ", [])}</div>` : ""}
     </div><p class="muted" style="font-size:12px;margin-top:28px">一度ログインすると、このブラウザでは30日間ログインしたままになり、すべての自治会アプリにそのまま入れます。共用のパソコンでは使い終わったら「ログアウト」してください。</p></div>`;
   if (S.q) xsearch(S.q);
   if (xf) { const q = document.getElementById("xq"); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }
