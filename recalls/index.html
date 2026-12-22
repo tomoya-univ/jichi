@@ -474,7 +474,20 @@ body:has(.jm-load) .busy{display:none}
 .tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:99px;background:var(--sunken,#EEF1F6);color:var(--ink-2);margin-left:6px;font-weight:600}.tag.pre{background:#FBEAD8;color:#8A4B12}
 .bksheets td,.bksheets th{padding:8px 6px}.bksheets .num{text-align:right;font-variant-numeric:tabular-nums}.bksheets .up{color:#1E6B3A}.bksheets .down{color:#A3321F}
 .bkdone{border-left:4px solid #3E8A5A;padding:12px 14px;background:#EEF7F1;border-radius:10px;margin:0 0 14px}
-@media (prefers-color-scheme:dark){.tag.pre{background:#4A3420;color:#F2C79A}.bkdone{background:#16301F}}
+@media screen and (prefers-color-scheme:dark){
+/* RECALLS：えんじ色の帯に合わせて、暗い画面も紺ではなく温かみのある墨色にそろえる */
+html:root{--paper:#161213;--surface:#211B1C;--sunken:#1A1516;--ink:#F0E9E7;--ink-2:#CFC2BF;--muted:#A8998F;--line:#372D2D;--line-2:#4A3D3C;--ai-soft:#2F2524;--theme-soft:#221A1A;--theme-tint:#2D2221;--ai:#D3A49C;--ai-2:#E2BBB4}
+body::before{background:linear-gradient(180deg,#161213 0%,var(--theme-soft) 35%,var(--theme-tint) 100%)}
+a{color:#D3A49C}.vchart .col .b,.hrow .t>div,.bar>div{background:#B9857D}
+.btn.primary{background:#8A4E47 !important;border-color:#8A4E47 !important}.btn.primary:hover{background:#9C5A52 !important}
+.bkapp i{box-shadow:0 0 0 1.5px rgba(255,255,255,.35)}
+.bkapp.on{border-color:#C98F86;box-shadow:0 0 0 2px #C98F86 inset}.bklist input{accent-color:#C98F86}
+.tag.pre{background:#4A3420;color:#F2C79A}.bkdone{background:#1F2A22;border-left-color:#5FAF7D}
+}
+@media (max-width:860px) and (prefers-color-scheme:dark){html .shell .side nav{background:rgba(33,27,28,.97) !important;border-top-color:#372D2D !important}html .shell .side nav button.active{background:#3A2C2B !important;color:#F0E9E7 !important}html .ux-rep3{background:rgba(33,27,28,.92) !important;color:#CFC2BF !important}}
+/* スマホ：シートの表がはみ出さないように */
+.bkscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media (max-width:600px){.bksheets{font-size:13px}.bksheets td,.bksheets th{padding:8px 4px}.bksheets .num{white-space:nowrap}.bksheets td:nth-child(2){min-width:7.5em}}
 </style>
 <script>
 /* ===== 自治会アプリ 共通の使い勝手（全アプリ共通・ビルド時に埋め込み） =====
@@ -1068,11 +1081,11 @@ function render() {
     const groups = sheetGroups(pk.sheets);
     step3 = `<div class="card"><h2>${f ? fmt(f.at) : ""} の状態に戻す</h2>
       <p class="muted" style="margin:0 0 10px;font-size:13px">戻すシートを選んでください。チェックしたシートは、まるごとバックアップの時点の内容に置き換わります。</p>
-      <table class="bksheets"><thead><tr><th style="width:28px"></th><th>シート</th><th class="num">バックアップの時点</th><th class="num">今</th><th class="num">差</th></tr></thead><tbody>
+      <div class="bkscroll"><table class="bksheets"><thead><tr><th style="width:28px"></th><th>シート</th><th class="num">その時点</th><th class="num">今</th><th class="num">差</th></tr></thead><tbody>
       ${groups.map(g => { const d = g.now == null ? null : g.then - g.now; return `<tr><td><input type="checkbox" aria-label="${esc(g.label)}を戻す" ${S.pick[g.key] ? "checked" : ""} onchange="App.pickSheet('${jq(g.key)}',this.checked)"></td>
         <td><b>${esc(g.label)}</b>${g.names.length > 1 ? `<div class="k muted" style="font-size:12px">${g.names.length}枚のシート</div>` : g.label !== g.names[0] ? `<div class="muted" style="font-size:12px">${esc(g.names[0])}</div>` : ""}${SHEET_OFF.includes(g.key) ? `<div class="muted" style="font-size:12px">戻すと、それ以降の操作記録が消えます</div>` : ""}</td>
-        <td class="num">${g.then}行</td><td class="num">${g.now == null ? "—" : g.now + "行"}</td><td class="num ${d > 0 ? "up" : d < 0 ? "down" : ""}">${d == null ? "新しく作る" : d === 0 ? "±0" : (d > 0 ? "+" : "") + d}</td></tr>`; }).join("")}
-      </tbody></table>
+        <td class="num">${g.then}行</td><td class="num">${g.now == null ? "—" : g.now + "行"}</td><td class="num ${d > 0 ? "up" : d < 0 ? "down" : ""}">${d == null ? "新規" : d === 0 ? "±0" : (d > 0 ? "+" : "") + d}</td></tr>`; }).join("")}
+      </tbody></table></div>
       <div class="actions" style="margin-top:14px"><button class="btn primary" onclick="App.restore()">選んだシートを戻す</button><button class="btn" onclick="App.pickFile(null)">やめる</button></div>
       <p class="muted" style="font-size:12px;margin:10px 0 0">戻す前に、今の状態を「復元前の状態」として保存します。まちがえたときは、一覧の「復元前の状態」を選んで戻してください。</p></div>`;
   } else if (S.sel && pk && pk.err) step3 = `<div class="card"><div class="note">開けませんでした：${esc(pk.err)}</div></div>`;
