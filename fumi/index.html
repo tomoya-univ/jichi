@@ -879,6 +879,15 @@ body:has(.jm-load) .busy{display:none}
 })();
 
 </script>
+<style>
+/* 暗い画面：帯の色（茶・金）に合わせて、紺ではなく温かみのある墨色にそろえる */
+@media screen and (prefers-color-scheme:dark){
+html:root{--paper:#15130F;--surface:#201C17;--sunken:#19160F;--ink:#F1ECE4;--ink-2:#CFC6B8;--muted:#A79C8C;--line:#36302A;--line-2:#4A4238;--theme-soft:#1E1A14;--theme-tint:#29231A}
+body::before{background:linear-gradient(180deg,#15130F 0%,var(--theme-soft) 35%,var(--theme-tint) 100%) !important}
+html .ux-rep3{background:rgba(32,28,23,.97) !important;color:#CFC6B8 !important}
+}
+@media (max-width:860px) and (prefers-color-scheme:dark){html .shell .side nav{background:rgba(32,28,23,.97) !important;border-top-color:#36302A !important}}
+</style>
 </head>
 <body>
 <div id="app"><div class="center muted">読み込み中…</div></div>
